@@ -135,4 +135,58 @@ describe('Admin Access Control & Management UI', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/confirmed upcoming bookings/i);
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
+
+  it('allows admin users to edit and delete an event', async () => {
+    const user = userEvent.setup();
+    seedRole('admin');
+
+    const existingEvent = {
+      id: 'e10',
+      eventCode: 'THEA-10',
+      name: 'Winter Play',
+      venue: 'Globe Stage',
+      category: 'theatre',
+      dateTime: futureIso,
+      ticketPrice: 60,
+      seatsAvailable: 30,
+    };
+
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: [existingEvent] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          event: { ...existingEvent, name: 'Spring Play', ticketPrice: 75 },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ message: 'Event deleted successfully' }),
+      });
+
+    renderRoute('/admin');
+
+    const card = await screen.findByRole('article', { name: /Winter Play/i });
+    await user.click(within(card).getByRole('button', { name: /edit/i }));
+
+    const nameInput = screen.getByLabelText(/^event name$/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Spring Play');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    const updatedCard = await screen.findByRole('article', { name: /Spring Play/i });
+    await user.click(within(updatedCard).getByRole('button', { name: /delete/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('article', { name: /Spring Play/i })).toBeNull();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });
