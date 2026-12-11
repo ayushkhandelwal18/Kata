@@ -29,17 +29,17 @@ Kata/
 │   │   ├── middleware/     # JWT authentication, admin role guard, error handler
 │   │   ├── models/         # Mongoose schemas (User, Event, Booking)
 │   │   ├── routes/         # Express route definitions
-│   │   ├── scripts/        # Idempotent admin seed script
+│   │   ├── scripts/        # Idempotent admin (seedAdmin) & demo (seedDemo) scripts
 │   │   ├── services/       # Business logic & MongoDB transactions
 │   │   └── utils/          # AppError, transaction runner, validators
 │   └── tests/              # Jest + Supertest integration & concurrency tests
 └── frontend/
     └── src/
         ├── api/            # Fetch client configured via VITE_API_URL
-        ├── components/     # Layout, TicketStub, EventFilters, RouteGuards, StatusStates
+        ├── components/     # Layout, PosterArtwork, EventPosterCard, EventFilters, RouteGuards, StatusStates
         ├── context/        # AuthContext (JWT & user persistence)
-        ├── pages/          # Login, Register, Events, MyBookings, Admin
-        ├── utils/          # Date & currency formatters
+        ├── pages/          # Login, Register, Events, EventDetail, MyBookings, Admin
+        ├── utils/          # Constants, date & INR currency formatters
         └── __tests__/      # Vitest + React Testing Library specs
 ```
 
@@ -153,13 +153,15 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 
 ## Screenshots
 
-> Add screenshots captured from the running application below before final submission.
+> Capture screenshots of the running application into `docs/screenshots/` using the filenames below:
 
-- **Login & Registration**: `![Auth Screen](docs/screenshots/auth.png)` *(placeholder)*
-- **MANCH Discovery, Top-Bar Search/City Selector & Category Rows**: `![Events Dashboard](docs/screenshots/events-dashboard.png)` *(placeholder)*
-- **Event Detail & Sticky INR Booking Panel**: `![Event Detail](docs/screenshots/event-detail.png)` *(placeholder)*
-- **My Bookings (Upcoming, Past & Cancelled)**: `![My Bookings](docs/screenshots/my-bookings.png)` *(placeholder)*
-- **Admin Table (`Tickets Sold` & `"View Bookings"` Panel — Extra)**: `![Admin Desk & Bookings Panel](docs/screenshots/admin-desk.png)` *(placeholder)*
+- **Login**: `![Login Screen](docs/screenshots/login.png)`
+- **Home Discovery**: `![Home Discovery](docs/screenshots/home.png)`
+- **Search & Filters**: `![Search and Filters](docs/screenshots/filters.png)`
+- **Event Detail & Booking**: `![Event Booking](docs/screenshots/event-booking.png)`
+- **My Bookings**: `![My Bookings](docs/screenshots/my-bookings.png)`
+- **Admin Table & Bookings View**: `![Admin Desk](docs/screenshots/admin.png)`
+- **Mobile Layout**: `![Mobile View](docs/screenshots/mobile.png)`
 
 ---
 
@@ -176,16 +178,15 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage me
 - **Claude**
 
 ### How They Were Used
-- **Restarting on a Fresh Repository**: I originally started a first attempt, deleted it, and restarted cleanly in a fresh repository so the commit history, `AGENTS.md` guidelines, and Red-Green-Refactor workflow were structured properly from the first commit.
-- **Antigravity**:
-  - Initialized the fresh Git repository, `.gitignore`, `AGENTS.md`, and environment templates (`backend/.env.example`, `frontend/.env.example`), then paused so I could populate `backend/.env` with my own MongoDB Atlas and admin credentials.
-  - Followed strict Red-Green-Refactor TDD across backend and frontend: wrote failing Jest/Supertest specs before implementing auth (`register`, `login`, `seedAdmin`), event CRUD/search/middleware, transactional booking/cancellation/concurrency controls, and env-configured CORS.
-  - Audited backend test coverage (`96.64%` statements) and added edge-case tests, then scaffolded and implemented the React/Vite/Tailwind frontend (box-office ticket-stub UI) starting from Vitest tests for booking, cancellation, admin access control, and validation.
-  - Ran the full backend and frontend test suites, verified the production build, and generated [TEST_REPORT.md](TEST_REPORT.md) and this `README.md`.
+- **Repository Restart**: I deleted a first attempt and restarted in a fresh repository.
 - **Claude**:
-  - Used alongside Antigravity during this assessment (complete unedited session logs to be placed in `prompts/`).
+  - Used for planning, drafting `ASSIGNMENT.md`, writing the prompts, design direction, code review, and git guidance.
+- **Antigravity**:
+  - Initialized the fresh Git repository, `.gitignore`, `AGENTS.md`, and environment templates (`backend/.env.example`, `frontend/.env.example`).
+  - Implemented the backend and frontend following Red-Green-Refactor TDD: auth (`register`, `login`, `seed:admin`), event CRUD/search/middleware, transactional booking/cancellation/concurrency controls, env-configured CORS, the `seed:demo` script (36 Indian-venue events across 7 categories with IST showtimes, 4 users, and 20 bookings), the admin `GET /api/events/:id/bookings` endpoint and `"View Bookings"` panel, and the MANCH React/Vite/Tailwind UI with original SVG category artwork.
+  - Audited backend test coverage (`96.75%` statements) and regenerated [TEST_REPORT.md](TEST_REPORT.md) and this `README.md` from real Jest and Vitest runs.
 - **Co-Author Email (`antigravity@example.com`)**:
-  - Every AI-assisted commit includes two blank lines followed by `Co-authored-by: Antigravity <antigravity@example.com>` as specified in `AGENTS.md`. That placeholder email address was used intentionally to attribute Antigravity's contributions transparently without inventing or exposing a personal or internal email address.
+  - Commits end with two blank lines followed by `Co-authored-by: Antigravity <antigravity@example.com>`. The co-author email differs from the sample address in the assignment instructions because that sample address links to an unrelated GitHub account.
 
 ### Reflection
 

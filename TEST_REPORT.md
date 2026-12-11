@@ -17,7 +17,7 @@ Generated from real test runs executed on **2026-12-11** against a dedicated Mon
 ## 1. Backend Test Suite (`cd backend; npm run test:coverage`)
 
 - **Database**: Separate real MongoDB Atlas test database (`MONGODB_TEST_URI`, verified distinct from `MONGODB_URI`).
-- **Duration**: `85.51 s`
+- **Duration**: `64.60 s`
 - **Result**: **9 test suites passed, 72 passed, 0 failed**
 
 ### Test Suites Executed
@@ -75,7 +75,7 @@ All files              |   96.75 |    87.81 |   94.84 |   96.66 |
 ## 2. Frontend Test Suite (`cd frontend; npm test`)
 
 - **Runner**: Vitest `v3.2.7` (`jsdom`) + React Testing Library
-- **Duration**: `5.66 s`
+- **Duration**: `5.23 s`
 - **Result**: **4 test files passed, 17 passed, 0 failed**
 
 ### Test Files Executed
