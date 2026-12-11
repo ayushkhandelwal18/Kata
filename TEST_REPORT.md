@@ -9,8 +9,8 @@ Generated from real test runs executed on **2026-12-11** against a dedicated Mon
 | Suite | Runner | Test Files | Tests | Status |
 |---|---|---:|---:|---|
 | Backend API & Services | Jest + Supertest (`npm run test:coverage`) | 8 | 68 | Passed (68/68) |
-| Frontend SPA | Vitest + React Testing Library (`npm test`) | 4 | 14 | Passed (14/14) |
-| **Total** | | **12** | **82** | **Passed (82/82)** |
+| Frontend SPA | Vitest + React Testing Library (`npm test`) | 4 | 15 | Passed (15/15) |
+| **Total** | | **12** | **83** | **Passed (83/83)** |
 
 ---
 
@@ -74,11 +74,11 @@ All files              |   96.83 |       88 |   94.56 |   96.74 |
 ## 2. Frontend Test Suite (`cd frontend; npm test`)
 
 - **Runner**: Vitest `v3.2.7` (`jsdom`) + React Testing Library
-- **Duration**: `4.12 s`
-- **Result**: **4 test files passed, 14 passed, 0 failed**
+- **Duration**: `4.48 s`
+- **Result**: **4 test files passed, 15 passed, 0 failed**
 
 ### Test Files Executed
 - `src/__tests__/auth.test.jsx` (2 tests): registration submits without a `role` field and redirects to `/`; failed login surfaces `role="alert"` error.
-- `src/__tests__/booking.test.jsx` (6 tests): loading state, upcoming ticket-stub rendering, ticket quantity booking flow, disabled `Book` button for sold-out and started events, search filters across all 7 categories (`movies`, `concert`, `comedy`, `theatre`, `sports`, `conference`, `workshop`), empty/error states, and client-side ticket quantity validation.
-- `src/__tests__/bookings.test.jsx` (2 tests): `My Bookings` rendering, `Cancel Booking` shown only for confirmed upcoming bookings, cancellation status update, and empty state.
-- `src/__tests__/adminAccess.test.jsx` (4 tests): hiding Admin nav and blocking `/admin` for standard users, plus admin create, edit, add-seats, delete, delete-error alert, and missing date validation.
+- `src/__tests__/booking.test.jsx` (7 tests): loading state, featured banner, category poster rows with original SVG artwork, `"Sold out"` and `"Few seats left"` labels, top-bar search & city selector, category chips & 7-category filter form, `/events/:id` detail view with sticky booking panel, live INR total, disabled state when sold out or started, and quantity validation.
+- `src/__tests__/bookings.test.jsx` (2 tests): `My Bookings` split into Upcoming, Past, and Cancelled sections, cancelling moves booking from Upcoming to Cancelled, and empty state.
+- `src/__tests__/adminAccess.test.jsx` (4 tests): hiding Admin nav and blocking `/admin` for standard users, searchable admin table, and admin create, edit, add-seats, delete, delete-error alert, and missing date validation.

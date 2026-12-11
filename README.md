@@ -1,12 +1,12 @@
-# Event Ticket Booking System (Box Office)
+# MANCH — Event Ticket Booking System
 
-A full-stack **Event Ticket Booking System** built with **JavaScript** across a layered Node.js/Express/MongoDB backend and a React/Vite/Tailwind CSS single-page application. Developed using strict **Red-Green-Refactor Test-Driven Development (TDD)**.
+A full-stack **Event Ticket Booking System** built with **JavaScript** across a layered Node.js/Express/MongoDB backend and an original React/Vite/Tailwind CSS Indian ticketing web application (**MANCH**). Developed using strict **Red-Green-Refactor Test-Driven Development (TDD)**.
 
 ---
 
 ## Overview
 
-Patrons can register, sign in, browse upcoming events styled as printed box-office ticket stubs, search and filter shows, book tickets with real-time seat validation, and manage or cancel their bookings before an event starts. Administrators manage the event catalog (create, update, delete, and add seats) through a role-gated admin desk.
+Patrons can register, sign in, search shows or filter by Indian city from the top bar, browse category chips and poster-style category rows with original SVG artwork, inspect show details with a sticky INR booking panel, and manage bookings split across **Upcoming**, **Past**, and **Cancelled** sections. Administrators manage events through a searchable admin table (create, edit, delete, and add seats).
 
 ### Tech Stack
 - **Backend**: Node.js, Express, MongoDB Atlas, Mongoose, `jsonwebtoken`, `bcrypt`, `cors`, `dotenv`
@@ -160,7 +160,7 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 
 ## Test Report
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (82/82 tests passing: 68 backend integration/concurrency tests + 14 frontend component tests).
+See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (83/83 tests passing: 68 backend integration/concurrency tests + 15 frontend component tests).
 
 ---
 
