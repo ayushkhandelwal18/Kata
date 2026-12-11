@@ -84,3 +84,24 @@ like
 prompt1:
 prompt2:
 ....etc
+
+prompt15:
+Following AGENTS.md, rename the app from "Manch" to "Kata" with the subtitle "Event Ticket Booking System". Update the header logo (letter K) and text, browser tab title, favicon, login and register pages, README title and any other mention of the old name. Keep the subtitle readable on mobile without crowding the header. Update affected tests first, run all tests and the build, commit and push.
+
+prompt16:
+Following AGENTS.md, replace the word "Patron"/"patron" with "User"/"user" everywhere in the project: UI text, labels, placeholders, error messages, code names, tests, seed data and README. Fix grammar where needed (for example "a user"), and do not edit anything in prompts/. Update affected tests first, run all tests and the build, commit and push. Then search the repo and confirm no "patron" remains outside prompts/.
+
+prompt17:
+Now updates the screenshots
+
+prompt18:
+Add the live demo link https://kata-event-booking.vercel.app near the top of README.md
+
+prompt19:
+Update only the "My AI Usage" section in README.md. Add a short "AI chat history" part describing these files:
+- prompts/antigravity-session.jsonl: raw Antigravity session history.
+- prompts/antigravity_prompts.txt: reference list of the main development prompts.
+- prompts/claude_prompts.md: share link to the complete Claude conversation
+
+prompt20:
+ @[[REPO_ROOT]\prompts\antigravity-session.jsonl] updates this up to current chat
