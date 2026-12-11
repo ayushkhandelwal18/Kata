@@ -3,6 +3,7 @@ import { formatCurrency, formatStubDate } from '../utils/formatters';
 
 export function TicketStub({ event, onBook, isBooking }) {
   const [tickets, setTickets] = useState(1);
+  const [validationError, setValidationError] = useState('');
 
   const isSoldOut = event.seatsAvailable <= 0;
   const isStarted = new Date(event.dateTime) <= new Date();
@@ -11,8 +12,10 @@ export function TicketStub({ event, onBook, isBooking }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setValidationError('');
     const parsed = Number(tickets);
-    if (!Number.isInteger(parsed) || parsed < 1) {
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > event.seatsAvailable) {
+      setValidationError(`Choose a whole number between 1 and ${event.seatsAvailable}.`);
       return;
     }
     onBook(event.id, parsed);
@@ -77,6 +80,7 @@ export function TicketStub({ event, onBook, isBooking }) {
 
       {/* Right Perforated Admission Stub */}
       <form
+        noValidate
         onSubmit={handleSubmit}
         className="flex flex-col justify-between gap-3 border-t-2 border-dashed border-ink bg-paper p-5 md:w-56 md:shrink-0 md:border-l-2 md:border-t-0"
       >
@@ -105,7 +109,10 @@ export function TicketStub({ event, onBook, isBooking }) {
               step={1}
               disabled={isDisabled}
               value={tickets}
-              onChange={(e) => setTickets(e.target.value)}
+              onChange={(e) => {
+                setTickets(e.target.value);
+                if (validationError) setValidationError('');
+              }}
               className="mt-1 w-full border-2 border-ink bg-paper-light px-2 py-1.5 font-mono text-sm text-ink disabled:cursor-not-allowed disabled:opacity-50 focus:border-vermilion focus:outline-none"
             />
           </div>
@@ -118,6 +125,12 @@ export function TicketStub({ event, onBook, isBooking }) {
             {buttonLabel}
           </button>
         </div>
+
+        {validationError && (
+          <p role="alert" className="font-mono text-[11px] font-semibold text-vermilion">
+            {validationError}
+          </p>
+        )}
       </form>
     </article>
   );

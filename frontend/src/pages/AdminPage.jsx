@@ -53,6 +53,13 @@ export function AdminPage() {
     e.preventDefault();
     setError('');
     setStatusMessage('');
+
+    const parsedDate = new Date(form.dateTime);
+    if (!form.dateTime || Number.isNaN(parsedDate.getTime())) {
+      setError('Please enter a valid date and time.');
+      return;
+    }
+
     setSubmitting(true);
 
     const payload = {
@@ -60,7 +67,7 @@ export function AdminPage() {
       name: form.name.trim(),
       venue: form.venue.trim(),
       category: form.category,
-      dateTime: new Date(form.dateTime).toISOString(),
+      dateTime: parsedDate.toISOString(),
       ticketPrice: Number(form.ticketPrice),
       seatsAvailable: Number(form.seatsAvailable),
     };
@@ -161,7 +168,7 @@ export function AdminPage() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form noValidate onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="admin-event-code"
