@@ -229,4 +229,106 @@ describe('Admin Access Control & Searchable Management Table', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/valid date/i);
   });
+
+  it('shows tickets sold in admin table and opens View Bookings panel with loading, summary, and empty states', async () => {
+    const user = userEvent.setup();
+    seedRole('admin');
+
+    const events = [
+      {
+        id: 'e1',
+        eventCode: 'CON-1',
+        name: 'Deccan Rock',
+        venue: 'NCPA, Mumbai',
+        category: 'concert',
+        dateTime: futureIso,
+        ticketPrice: 1200,
+        seatsAvailable: 15,
+        ticketsSold: 5,
+      },
+      {
+        id: 'e2',
+        eventCode: 'MOV-2',
+        name: 'Silent Film Night',
+        venue: 'Nandan, Kolkata',
+        category: 'movies',
+        dateTime: futureIso,
+        ticketPrice: 300,
+        seatsAvailable: 40,
+        ticketsSold: 0,
+      },
+    ];
+
+    let resolveBookingsFetch;
+    const pendingBookings = new Promise((resolve) => {
+      resolveBookingsFetch = resolve;
+    });
+
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events }),
+      })
+      .mockReturnValueOnce(pendingBookings)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          event: events[1],
+          bookings: [],
+          totalConfirmedTickets: 0,
+          totalRevenue: 0,
+        }),
+      });
+
+    renderRoute('/admin');
+
+    const firstRow = await screen.findByRole('row', { name: /Deccan Rock/i });
+    expect(within(firstRow).getByText('5')).toBeInTheDocument();
+
+    await user.click(within(firstRow).getByRole('button', { name: /view bookings/i }));
+
+    const panel = await screen.findByRole('region', { name: /event bookings/i });
+    expect(within(panel).getByRole('status')).toHaveTextContent(/loading/i);
+
+    resolveBookingsFetch({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        event: events[0],
+        totalConfirmedTickets: 5,
+        totalRevenue: 6000,
+        bookings: [
+          {
+            id: 'b1',
+            user: { id: 'u1', name: 'Aarav Mehta', email: 'aarav.mehta@example.com' },
+            tickets: 3,
+            totalPrice: 3600,
+            bookedAt: new Date().toISOString(),
+            status: 'confirmed',
+          },
+          {
+            id: 'b2',
+            user: { id: 'u2', name: 'Priya Nair', email: 'priya.nair@example.com' },
+            tickets: 2,
+            totalPrice: 2400,
+            bookedAt: new Date().toISOString(),
+            status: 'confirmed',
+          },
+        ],
+      }),
+    });
+
+    expect(await within(panel).findByText('Aarav Mehta')).toBeInTheDocument();
+    expect(within(panel).getByText('aarav.mehta@example.com')).toBeInTheDocument();
+    expect(within(panel).getByText('Priya Nair')).toBeInTheDocument();
+    expect(within(panel).getByTestId('event-bookings-confirmed-tickets')).toHaveTextContent('5');
+    expect(within(panel).getByTestId('event-bookings-revenue')).toHaveTextContent(/6,000\.00/);
+
+    const secondRow = screen.getByRole('row', { name: /Silent Film Night/i });
+    await user.click(within(secondRow).getByRole('button', { name: /view bookings/i }));
+
+    expect(await within(panel).findByText(/no bookings for this event yet/i)).toBeInTheDocument();
+  });
 });

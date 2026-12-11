@@ -296,4 +296,56 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
     expect(await within(panel).findByRole('alert')).toHaveTextContent(/between 1 and 4/i);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('allows logged-in admin users to book tickets on the event detail page', async () => {
+    const user = userEvent.setup();
+    seedAuth({ id: 'a1', name: 'Stage Admin', email: 'admin@example.com', role: 'admin' });
+
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          event: {
+            id: 'e-adm',
+            eventCode: 'ADM-1',
+            name: 'Admin Booking Test Show',
+            venue: 'Prithvi Theatre, Mumbai',
+            category: 'theatre',
+            dateTime: futureIso,
+            ticketPrice: 600,
+            seatsAvailable: 12,
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          booking: {
+            id: 'b-adm',
+            tickets: 2,
+            totalPrice: 1200,
+            status: 'confirmed',
+            event: {
+              id: 'e-adm',
+              eventCode: 'ADM-1',
+              name: 'Admin Booking Test Show',
+              seatsAvailable: 10,
+            },
+          },
+        }),
+      });
+
+    renderAt('/events/e-adm');
+    const panel = await screen.findByRole('complementary', { name: /booking summary/i });
+    const qtyInput = within(panel).getByLabelText(/^tickets$/i);
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '2');
+    await user.click(within(panel).getByRole('button', { name: /book tickets/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/booking confirmed/i);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
