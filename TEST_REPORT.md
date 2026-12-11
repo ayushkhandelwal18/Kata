@@ -9,8 +9,8 @@ Generated from real test runs executed on **2026-12-11** against a dedicated Mon
 | Suite | Runner | Test Files | Tests | Status |
 |---|---|---:|---:|---|
 | Backend API & Services | Jest + Supertest (`npm run test:coverage`) | 9 | 72 | Passed (72/72) |
-| Frontend SPA | Vitest + React Testing Library (`npm test`) | 4 | 17 | Passed (17/17) |
-| **Total** | | **13** | **89** | **Passed (89/89)** |
+| Frontend SPA | Vitest + React Testing Library (`npm test`) | 4 | 18 | Passed (18/18) |
+| **Total** | | **13** | **90** | **Passed (90/90)** |
 
 ---
 
@@ -75,11 +75,11 @@ All files              |   96.75 |    87.81 |   94.84 |   96.66 |
 ## 2. Frontend Test Suite (`cd frontend; npm test`)
 
 - **Runner**: Vitest `v3.2.7` (`jsdom`) + React Testing Library
-- **Duration**: `5.23 s`
-- **Result**: **4 test files passed, 17 passed, 0 failed**
+- **Duration**: `4.76 s`
+- **Result**: **4 test files passed, 18 passed, 0 failed**
 
 ### Test Files Executed
-- `src/__tests__/auth.test.jsx` (2 tests): registration submits without a `role` field and redirects to `/`; failed login surfaces `role="alert"` error.
+- `src/__tests__/auth.test.jsx` (3 tests): registration submits without a `role` field and redirects to `/`; failed login surfaces `role="alert"` error; header and auth pages render `Kata` branding, `K` logo, and `Event Ticket Booking System` subtitle.
 - `src/__tests__/booking.test.jsx` (8 tests): loading state, featured banner, category poster rows with original SVG artwork, `"Sold out"` and `"Few seats left"` labels, top-bar search & city selector, category chips & 7-category filter form, `/events/:id` detail view with sticky booking panel, live INR total, disabled state when sold out or started, quantity validation, and admin users booking as patrons.
 - `src/__tests__/bookings.test.jsx` (2 tests): `My Bookings` split into Upcoming, Past, and Cancelled sections, cancelling moves booking from Upcoming to Cancelled, and empty state.
 - `src/__tests__/adminAccess.test.jsx` (5 tests): hiding Admin nav and blocking `/admin` for standard users, searchable admin table with `Tickets Sold`, `"View Bookings"` panel (loading, summary totals, empty state), and admin create, edit, add-seats, delete, delete-error alert, and missing date validation.

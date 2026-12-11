@@ -1,6 +1,6 @@
-# MANCH — Event Ticket Booking System
+# Kata — Event Ticket Booking System
 
-A full-stack **Event Ticket Booking System** built with **JavaScript** across a layered Node.js/Express/MongoDB backend and an original React/Vite/Tailwind CSS Indian ticketing web application (**MANCH**). Developed using strict **Red-Green-Refactor Test-Driven Development (TDD)**.
+A full-stack **Event Ticket Booking System** built with **JavaScript** across a layered Node.js/Express/MongoDB backend and an original React/Vite/Tailwind CSS Indian ticketing web application (**Kata**). Developed using strict **Red-Green-Refactor Test-Driven Development (TDD)**.
 
 ---
 
@@ -178,7 +178,7 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 
 ## Test Report
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (89/89 tests passing: 72 backend integration/concurrency tests + 17 frontend component tests).
+See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (90/90 tests passing: 72 backend integration/concurrency tests + 18 frontend component tests).
 
 ---
 
@@ -194,7 +194,7 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage me
   - Used for planning, drafting `ASSIGNMENT.md`, writing the prompts, design direction, code review, and git guidance.
 - **Antigravity**:
   - Initialized the fresh Git repository, `.gitignore`, `AGENTS.md`, and environment templates (`backend/.env.example`, `frontend/.env.example`).
-  - Implemented the backend and frontend following Red-Green-Refactor TDD: auth (`register`, `login`, `seed:admin`), event CRUD/search/middleware, transactional booking/cancellation/concurrency controls, env-configured CORS, the `seed:demo` script (36 Indian-venue events across 7 categories with IST showtimes, 4 users, and 20 bookings), the admin `GET /api/events/:id/bookings` endpoint and `"View Bookings"` panel, and the MANCH React/Vite/Tailwind UI with original SVG category artwork.
+  - Implemented the backend and frontend following Red-Green-Refactor TDD: auth (`register`, `login`, `seed:admin`), event CRUD/search/middleware, transactional booking/cancellation/concurrency controls, env-configured CORS, the `seed:demo` script (36 Indian-venue events across 7 categories with IST showtimes, 4 users, and 20 bookings), the admin `GET /api/events/:id/bookings` endpoint and `"View Bookings"` panel, and the Kata React/Vite/Tailwind UI with original SVG category artwork.
   - Audited backend test coverage (`96.75%` statements) and regenerated [TEST_REPORT.md](TEST_REPORT.md) and this `README.md` from real Jest and Vitest runs.
 - **Co-Author Email (`antigravity@example.com`)**:
   - Commits end with two blank lines followed by `Co-authored-by: Antigravity <antigravity@example.com>`. The co-author email differs from the sample address in the assignment instructions because that sample address links to an unrelated GitHub account.

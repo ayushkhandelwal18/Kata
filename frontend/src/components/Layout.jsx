@@ -12,19 +12,23 @@ function navLinkClass({ isActive }) {
   ].join(' ');
 }
 
-function ManchLogo() {
+function KataLogo() {
   return (
-    <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0" aria-hidden="true">
-      <rect x="2" y="4" width="32" height="28" rx="6" fill="#e85d04" />
+    <svg
+      data-testid="kata-logo"
+      viewBox="0 0 36 36"
+      className="h-9 w-9 shrink-0"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="32" height="32" rx="7" fill="#e85d04" />
       <path
-        d="M9 26V10l9 9 9-9v16"
+        d="M12 9v18M12 18l11-9M15 16l8 11"
         fill="none"
         stroke="#ffffff"
-        strokeWidth="3"
+        strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="18" cy="27" r="2" fill="#ffffff" />
     </svg>
   );
 }
@@ -80,18 +84,18 @@ export function Layout({ children }) {
 
       <header className="border-b border-stone-800 bg-ink text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center justify-between gap-4">
             <Link
               to="/"
-              className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron"
+              className="flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron"
             >
-              <ManchLogo />
-              <div>
-                <span className="font-display text-2xl font-extrabold uppercase tracking-wider text-white">
-                  MANCH
+              <KataLogo />
+              <div className="min-w-0">
+                <span className="block font-display text-2xl font-extrabold leading-none tracking-wide text-white">
+                  Kata
                 </span>
-                <span className="block font-mono text-[10px] uppercase tracking-widest text-stone-400">
-                  India Box Office
+                <span className="mt-0.5 block text-[11px] font-medium leading-tight tracking-wide text-stone-300 sm:text-xs">
+                  Event Ticket Booking System
                 </span>
               </div>
             </Link>

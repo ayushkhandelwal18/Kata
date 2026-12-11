@@ -30,7 +30,7 @@ export function RegisterPage() {
   return (
     <section className="mx-auto max-w-md rounded-2xl border border-stone-300 bg-surface p-6 sm:p-8">
       <p className="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
-        MANCH // Registration
+        Kata // Registration
       </p>
       <h1 className="mt-1 font-display text-4xl font-extrabold uppercase tracking-tight text-ink">
         Create Pass

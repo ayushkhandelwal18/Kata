@@ -29,7 +29,7 @@ export function LoginPage() {
   return (
     <section className="mx-auto max-w-md rounded-2xl border border-stone-300 bg-surface p-6 sm:p-8">
       <p className="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
-        MANCH // Sign In
+        Kata // Sign In
       </p>
       <h1 className="mt-1 font-display text-4xl font-extrabold uppercase tracking-tight text-ink">
         Member Entry
@@ -89,7 +89,7 @@ export function LoginPage() {
       </form>
 
       <p className="ticket-perforated-divider mt-6 pt-4 text-sm text-ink-muted">
-        New to MANCH?{' '}
+        New to Kata?{' '}
         <Link
           to="/register"
           className="font-semibold text-saffron underline underline-offset-4 hover:text-saffron-dark"
