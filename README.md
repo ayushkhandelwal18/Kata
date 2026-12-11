@@ -153,15 +153,26 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 
 ## Screenshots
 
-> Capture screenshots of the running application into `docs/screenshots/` using the filenames below:
+### 1. Registration (Create Pass)
+![Registration Screen](docs/screenshots/register.png)
 
-- **Login**: `![Login Screen](docs/screenshots/login.png)`
-- **Home Discovery**: `![Home Discovery](docs/screenshots/home.png)`
-- **Search & Filters**: `![Search and Filters](docs/screenshots/filters.png)`
-- **Event Detail & Booking**: `![Event Booking](docs/screenshots/event-booking.png)`
-- **My Bookings**: `![My Bookings](docs/screenshots/my-bookings.png)`
-- **Admin Table & Bookings View**: `![Admin Desk](docs/screenshots/admin.png)`
-- **Mobile Layout**: `![Mobile View](docs/screenshots/mobile.png)`
+### 2. Home Discovery, Featured Show & Search Filters
+![Home Discovery and Filters](docs/screenshots/home-featured-filters.png)
+
+### 3. Category Poster Rows (Movies & Concert)
+![Movies and Concert Poster Rows](docs/screenshots/category-rows-movies-concert.jpg)
+
+### 4. Category Poster Rows (Comedy & Theatre with Sold Out Label)
+![Comedy and Theatre Poster Rows](docs/screenshots/category-rows-comedy-theatre.jpg)
+
+### 5. My Bookings (Upcoming, Past & Cancelled)
+![My Bookings](docs/screenshots/my-bookings.png)
+
+### 6. Admin Controls — Add New Event
+![Admin Create Event](docs/screenshots/admin-create.png)
+
+### 7. Admin Scheduled Events Table (Sold Counts & View Bookings)
+![Admin Scheduled Events Table](docs/screenshots/admin-table.png)
 
 ---
 
