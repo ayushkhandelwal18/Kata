@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f5efe6;
+  --color-paper-dark: #ebe2d3;
+  --color-paper-light: #fbf8f2;
+  --color-ink: #181512;
+  --color-ink-muted: #5b5349;
+  --color-vermilion: #d9381e;
+  --color-vermilion-dark: #b32b15;
+  --color-vermilion-wash: #fbeae6;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Ticket stub perforated edge and paper punch notches */
+.ticket-stub {
+  position: relative;
+  background-color: var(--color-paper-light);
+  border: 2px solid var(--color-ink);
+}
+
+.ticket-perforation-x {
+  border-bottom: 2px dashed var(--color-ink);
+}
+
+@media (min-width: 768px) {
+  .ticket-perforation-y {
+    position: relative;
+    border-bottom: 0;
+    border-right: 2px dashed var(--color-ink);
+  }
+
+  .ticket-perforation-y::before,
+  .ticket-perforation-y::after {
+    content: "";
+    position: absolute;
+    right: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background-color: var(--color-paper);
+    border: 2px solid var(--color-ink);
+    z-index: 10;
+  }
+
+  .ticket-perforation-y::before {
+    top: -12px;
+  }
+
+  .ticket-perforation-y::after {
+    bottom: -12px;
+  }
+}
+
+.poster-rule {
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.poster-rule-sm {
+  box-shadow: 2px 2px 0 0 var(--color-ink);
+}
