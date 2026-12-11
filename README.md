@@ -201,6 +201,11 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage me
 - **Co-Author Email (`antigravity@example.com`)**:
   - Commits end with two blank lines followed by `Co-authored-by: Antigravity <antigravity@example.com>`. The co-author email differs from the sample address in the assignment instructions because that sample address links to an unrelated GitHub account.
 
+### AI Chat History
+- `prompts/antigravity-session.jsonl`: raw Antigravity session history.
+- `prompts/antigravity_prompts.txt`: reference list of the main development prompts.
+- `prompts/claude_prompts.md`: share link to the complete Claude conversation.
+
 ### Reflection
 
 <!-- Leave blank for author's personal reflection -->
