@@ -7,3 +7,17 @@ export const EVENT_CATEGORIES = [
   { value: 'conference', label: 'Conference' },
   { value: 'workshop', label: 'Workshop' },
 ];
+
+export const INDIAN_CITIES = [
+  'Mumbai',
+  'Bengaluru',
+  'New Delhi',
+  'Hyderabad',
+  'Chennai',
+  'Kolkata',
+  'Pune',
+  'Gurugram',
+  'Ahmedabad',
+  'Jaipur',
+  'Kochi',
+];

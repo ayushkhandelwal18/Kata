@@ -1,18 +1,68 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { INDIAN_CITIES } from '../utils/constants';
 
 function navLinkClass({ isActive }) {
   return [
-    'border-2 px-3 py-1.5 font-display text-base font-bold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
+    'rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron',
     isActive
-      ? 'border-ink bg-ink text-paper'
-      : 'border-transparent text-ink hover:border-ink hover:bg-paper-dark',
+      ? 'bg-saffron text-white'
+      : 'text-stone-200 hover:bg-white/10 hover:text-white',
   ].join(' ');
+}
+
+function ManchLogo() {
+  return (
+    <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0" aria-hidden="true">
+      <rect x="2" y="4" width="32" height="28" rx="6" fill="#e85d04" />
+      <path
+        d="M9 26V10l9 9 9-9v16"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="18" cy="27" r="2" fill="#ffffff" />
+    </svg>
+  );
 }
 
 export function Layout({ children }) {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const [topSearch, setTopSearch] = useState(() => searchParams.get('name') || '');
+  const selectedCity = searchParams.get('city') || '';
+
+  useEffect(() => {
+    setTopSearch(searchParams.get('name') || '');
+  }, [searchParams]);
+
+  const updateDiscoveryQuery = (updates) => {
+    const next = new URLSearchParams(location.pathname === '/' ? searchParams : '');
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value && String(value).trim()) {
+        next.set(key, String(value).trim());
+      } else {
+        next.delete(key);
+      }
+    });
+    const qs = next.toString();
+    navigate(qs ? `/?${qs}` : '/');
+  };
+
+  const handleTopSearchSubmit = (e) => {
+    e.preventDefault();
+    updateDiscoveryQuery({ name: topSearch });
+  };
+
+  const handleCityChange = (e) => {
+    updateDiscoveryQuery({ city: e.target.value });
+  };
 
   const handleLogout = () => {
     logout();
@@ -20,62 +70,112 @@ export function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:border-2 focus:border-ink focus:bg-vermilion focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:uppercase focus:text-paper"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-saffron focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
 
-      <header className="border-b-4 border-ink bg-paper-light">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between">
+      <header className="border-b border-stone-800 bg-ink text-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-4">
             <Link
               to="/"
-              className="group flex items-baseline gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+              className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron"
             >
-              <span className="border-2 border-ink bg-vermilion px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-widest text-paper">
-                ADMIT ONE
-              </span>
-              <span className="font-display text-3xl font-extrabold uppercase tracking-tight text-ink">
-                THE BOX OFFICE
-              </span>
+              <ManchLogo />
+              <div>
+                <span className="font-display text-2xl font-extrabold uppercase tracking-wider text-white">
+                  MANCH
+                </span>
+                <span className="block font-mono text-[10px] uppercase tracking-widest text-stone-400">
+                  India Box Office
+                </span>
+              </div>
             </Link>
           </div>
 
           {isAuthenticated ? (
-            <nav aria-label="Primary Navigation" className="flex flex-wrap items-center gap-2">
-              <NavLink to="/" end className={navLinkClass}>
-                Events
-              </NavLink>
-              <NavLink to="/bookings" className={navLinkClass}>
-                My Bookings
-              </NavLink>
-              {isAdmin && (
-                <NavLink to="/admin" className={navLinkClass}>
-                  Admin
-                </NavLink>
-              )}
-
-              <div className="ml-auto flex items-center gap-3 border-l-2 border-ink pl-3 md:ml-2">
-                <div className="text-right">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink">
-                    {user.name}
-                  </p>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-vermilion">
-                    {user.role}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="border-2 border-ink bg-paper px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+            <div className="flex flex-1 flex-col gap-2.5 lg:ml-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+                <form
+                  onSubmit={handleTopSearchSubmit}
+                  className="flex flex-1 items-center overflow-hidden rounded-lg border border-stone-700 bg-stone-900 focus-within:border-saffron"
                 >
-                  Log Out
-                </button>
+                  <label htmlFor="top-bar-search" className="sr-only">
+                    Search shows
+                  </label>
+                  <input
+                    id="top-bar-search"
+                    type="search"
+                    placeholder="Search shows, artists, or concerts..."
+                    value={topSearch}
+                    onChange={(e) => setTopSearch(e.target.value)}
+                    className="w-full bg-transparent px-3.5 py-2 text-sm text-white placeholder:text-stone-400 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="bg-saffron px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-saffron-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron"
+                  >
+                    Find Shows
+                  </button>
+                </form>
+
+                <div className="sm:w-44">
+                  <label htmlFor="top-city-selector" className="sr-only">
+                    Select city
+                  </label>
+                  <select
+                    id="top-city-selector"
+                    aria-label="Select city"
+                    value={selectedCity}
+                    onChange={handleCityChange}
+                    className="w-full rounded-lg border border-stone-700 bg-stone-900 px-3 py-2 text-sm text-white focus:border-saffron focus:outline-none"
+                  >
+                    <option value="">All Cities</option>
+                    {INDIAN_CITIES.map((city) => (
+                      <option key={city} value={city}>
+                        {city}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            </nav>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+                <nav aria-label="Primary Navigation" className="flex flex-wrap items-center gap-1">
+                  <NavLink to="/" end className={navLinkClass}>
+                    Events
+                  </NavLink>
+                  <NavLink to="/bookings" className={navLinkClass}>
+                    My Bookings
+                  </NavLink>
+                  {isAdmin && (
+                    <NavLink to="/admin" className={navLinkClass}>
+                      Admin
+                    </NavLink>
+                  )}
+                </nav>
+
+                <div className="flex items-center gap-3 border-l border-stone-700 pl-3">
+                  <div className="text-right">
+                    <p className="text-xs font-semibold text-white">{user.name}</p>
+                    <p className="font-mono text-[10px] uppercase tracking-widest text-saffron">
+                      {user.role}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="rounded-md border border-stone-600 px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-stone-200 hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron"
+                  >
+                    Log Out
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <nav aria-label="Authentication Navigation" className="flex items-center gap-2">
               <NavLink to="/login" className={navLinkClass}>
@@ -89,7 +189,7 @@ export function Layout({ children }) {
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {children}
       </main>
     </div>

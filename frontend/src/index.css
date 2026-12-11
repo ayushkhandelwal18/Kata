@@ -1,24 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f5efe6;
-  --color-paper-dark: #ebe2d3;
-  --color-paper-light: #fbf8f2;
-  --color-ink: #181512;
-  --color-ink-muted: #5b5349;
-  --color-vermilion: #d9381e;
-  --color-vermilion-dark: #b32b15;
-  --color-vermilion-wash: #fbeae6;
+  --color-canvas: #faf7f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1ece3;
+  --color-ink: #161412;
+  --color-ink-muted: #5c554c;
+  --color-saffron: #e85d04;
+  --color-saffron-dark: #c84b00;
+  --color-saffron-wash: #fff1e6;
+  --color-teal: #0f766e;
+  --color-teal-wash: #e6f4f1;
+  --color-crimson: #be123c;
+  --color-crimson-wash: #fff1f2;
+
+  /* Backward-compatible semantic aliases */
+  --color-paper: #faf7f2;
+  --color-paper-dark: #f1ece3;
+  --color-paper-light: #ffffff;
+  --color-vermilion: #e85d04;
+  --color-vermilion-dark: #c84b00;
+  --color-vermilion-wash: #fff1e6;
 
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
   }
 
@@ -34,50 +46,18 @@
   }
 }
 
-/* Ticket stub perforated edge and paper punch notches */
-.ticket-stub {
-  position: relative;
-  background-color: var(--color-paper-light);
-  border: 2px solid var(--color-ink);
+.poster-card {
+  background-color: var(--color-surface);
+  border: 1.5px solid #d9d0c3;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.ticket-perforation-x {
-  border-bottom: 2px dashed var(--color-ink);
+.poster-card:hover {
+  border-color: var(--color-ink);
+  box-shadow: 0 10px 24px -10px rgba(22, 20, 18, 0.18);
+  transform: translateY(-2px);
 }
 
-@media (min-width: 768px) {
-  .ticket-perforation-y {
-    position: relative;
-    border-bottom: 0;
-    border-right: 2px dashed var(--color-ink);
-  }
-
-  .ticket-perforation-y::before,
-  .ticket-perforation-y::after {
-    content: "";
-    position: absolute;
-    right: -11px;
-    width: 20px;
-    height: 20px;
-    border-radius: 9999px;
-    background-color: var(--color-paper);
-    border: 2px solid var(--color-ink);
-    z-index: 10;
-  }
-
-  .ticket-perforation-y::before {
-    top: -12px;
-  }
-
-  .ticket-perforation-y::after {
-    bottom: -12px;
-  }
-}
-
-.poster-rule {
-  box-shadow: 4px 4px 0 0 var(--color-ink);
-}
-
-.poster-rule-sm {
-  box-shadow: 2px 2px 0 0 var(--color-ink);
+.ticket-perforated-divider {
+  border-top: 2px dashed #d9d0c3;
 }
