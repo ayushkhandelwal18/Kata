@@ -176,7 +176,7 @@ describe('Admin Event Bookings (GET /api/events/:id/bookings) & ticketsSold', ()
   it('allows admin users to book, view my bookings, and cancel their own booking', async () => {
     const event = await Event.create({
       eventCode: 'ADM-BOOK',
-      name: 'Admin Patron Show',
+      name: 'Admin User Show',
       venue: 'Prithvi Theatre, Mumbai',
       category: 'theatre',
       dateTime: futureDate(6),
