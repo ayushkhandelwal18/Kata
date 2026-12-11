@@ -66,14 +66,16 @@ MONGODB_TEST_URI=<your-separate-test-mongodb-atlas-uri>
 JWT_SECRET=<your-jwt-signing-secret>
 ADMIN_EMAIL=<admin-email>
 ADMIN_PASSWORD=<admin-password>
+SEED_USER_PASSWORD=<demo-users-password>
 CORS_ORIGIN=http://localhost:5173
 PORT=5000
 ```
 
-Seed the initial admin user (idempotent) and start the API server:
+Seed the initial admin user and optional Indian demo dataset (both idempotent and safe to re-run), then start the API server:
 
 ```powershell
 npm run seed:admin
+npm run seed:demo
 npm run dev
 ```
 
@@ -158,7 +160,7 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 
 ## Test Report
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (78/78 tests passing: 65 backend integration/concurrency tests + 13 frontend component tests).
+See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (82/82 tests passing: 68 backend integration/concurrency tests + 14 frontend component tests).
 
 ---
 
