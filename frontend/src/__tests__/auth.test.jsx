@@ -78,4 +78,21 @@ describe('Authentication Forms', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/invalid email or password/i);
   });
+
+  it('displays Kata branding, K logo, and Event Ticket Booking System subtitle on header, login, and register', () => {
+    const first = renderAuthRoute('/login');
+
+    expect(screen.getByTestId('kata-logo')).toBeInTheDocument();
+    expect(screen.getByText('Kata')).toBeInTheDocument();
+    expect(screen.getByText('Event Ticket Booking System')).toBeInTheDocument();
+    expect(screen.getByText(/Kata \/\/ Sign In/i)).toBeInTheDocument();
+    expect(screen.getByText(/New to Kata\?/i)).toBeInTheDocument();
+    expect(screen.queryByText(/MANCH/i)).toBeNull();
+    expect(screen.queryByText(/India Box Office/i)).toBeNull();
+
+    first.unmount();
+
+    renderAuthRoute('/register');
+    expect(screen.getByText(/Kata \/\/ Registration/i)).toBeInTheDocument();
+  });
 });
