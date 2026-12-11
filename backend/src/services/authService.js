@@ -91,4 +91,6 @@ module.exports = {
   normalizeEmail,
   formatUser,
   SALT_ROUNDS,
+  MIN_PASSWORD_LENGTH,
+  EMAIL_REGEX,
 };
