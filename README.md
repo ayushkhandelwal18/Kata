@@ -129,9 +129,13 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 | `PUT` | `/api/events/:id` | Admin | Update event details and enforce unique `eventCode`. |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event (blocked with `409` if confirmed upcoming bookings exist). |
 | `POST` | `/api/events/:id/add-seats` | Admin | Atomically add positive whole-number `{ "seats": 50 }` to an event. |
-| `POST` | `/api/events/:id/book` | Authenticated | Book whole-number `{ "tickets": 2 }` for an upcoming event. |
+| `GET` | `/api/events/:id/bookings` *(Extra beyond assignment)* | Admin | View event bookings (patron name/email, tickets, INR total, booked date, status) plus total confirmed tickets and revenue. |
+| `POST` | `/api/events/:id/book` | Authenticated | Book whole-number `{ "tickets": 2 }` for an upcoming event (available to all logged-in users, including admins). |
 | `GET` | `/api/bookings/me` | Authenticated | View the logged-in user's bookings, newest first. |
 | `POST` | `/api/bookings/:id/cancel` | Booking Owner | Cancel a confirmed booking before the event starts and return seats. |
+
+### Extras Beyond the Assignment
+- **Admin Event Bookings View (`GET /api/events/:id/bookings` & Admin `"View Bookings"` panel)**: Added beyond the core assignment specification so administrators can see `Tickets Sold` directly in the scheduled events table and inspect per-event patron bookings (without exposing password fields), total confirmed tickets, and confirmed INR revenue.
 
 ---
 
@@ -152,15 +156,16 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 > Add screenshots captured from the running application below before final submission.
 
 - **Login & Registration**: `![Auth Screen](docs/screenshots/auth.png)` *(placeholder)*
-- **Upcoming Events & Search (Ticket Stubs)**: `![Events Dashboard](docs/screenshots/events-dashboard.png)` *(placeholder)*
-- **My Bookings & Cancellation**: `![My Bookings](docs/screenshots/my-bookings.png)` *(placeholder)*
-- **Admin Management Desk**: `![Admin Desk](docs/screenshots/admin-desk.png)` *(placeholder)*
+- **MANCH Discovery, Top-Bar Search/City Selector & Category Rows**: `![Events Dashboard](docs/screenshots/events-dashboard.png)` *(placeholder)*
+- **Event Detail & Sticky INR Booking Panel**: `![Event Detail](docs/screenshots/event-detail.png)` *(placeholder)*
+- **My Bookings (Upcoming, Past & Cancelled)**: `![My Bookings](docs/screenshots/my-bookings.png)` *(placeholder)*
+- **Admin Table (`Tickets Sold` & `"View Bookings"` Panel — Extra)**: `![Admin Desk & Bookings Panel](docs/screenshots/admin-desk.png)` *(placeholder)*
 
 ---
 
 ## Test Report
 
-See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (83/83 tests passing: 68 backend integration/concurrency tests + 15 frontend component tests).
+See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage metrics from running both test suites (89/89 tests passing: 72 backend integration/concurrency tests + 17 frontend component tests).
 
 ---
 
