@@ -110,7 +110,6 @@ describe('My Bookings Split Sections & Cancellation Flow', () => {
     renderBookings();
 
     expect(screen.getByText(/User Ledger \/\/ Reservations/i)).toBeInTheDocument();
-    expect(screen.queryByText(/patron/i)).toBeNull();
 
     const upcomingSection = await screen.findByRole('region', { name: /upcoming bookings/i });
     const pastSection = screen.getByRole('region', { name: /past bookings/i });

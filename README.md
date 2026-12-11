@@ -6,7 +6,7 @@ A full-stack **Event Ticket Booking System** built with **JavaScript** across a 
 
 ## Overview
 
-Patrons can register, sign in, search shows or filter by Indian city from the top bar, browse category chips and poster-style category rows with original SVG artwork, inspect show details with a sticky INR booking panel, and manage bookings split across **Upcoming**, **Past**, and **Cancelled** sections. Administrators manage events through a searchable admin table (create, edit, delete, and add seats).
+Users can register, sign in, search shows or filter by Indian city from the top bar, browse category chips and poster-style category rows with original SVG artwork, inspect show details with a sticky INR booking panel, and manage bookings split across **Upcoming**, **Past**, and **Cancelled** sections. Administrators manage events through a searchable admin table (create, edit, delete, and add seats).
 
 ### Tech Stack
 - **Backend**: Node.js, Express, MongoDB Atlas, Mongoose, `jsonwebtoken`, `bcrypt`, `cors`, `dotenv`
@@ -129,13 +129,13 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 | `PUT` | `/api/events/:id` | Admin | Update event details and enforce unique `eventCode`. |
 | `DELETE` | `/api/events/:id` | Admin | Delete an event (blocked with `409` if confirmed upcoming bookings exist). |
 | `POST` | `/api/events/:id/add-seats` | Admin | Atomically add positive whole-number `{ "seats": 50 }` to an event. |
-| `GET` | `/api/events/:id/bookings` *(Extra beyond assignment)* | Admin | View event bookings (patron name/email, tickets, INR total, booked date, status) plus total confirmed tickets and revenue. |
+| `GET` | `/api/events/:id/bookings` *(Extra beyond assignment)* | Admin | View event bookings (user name/email, tickets, INR total, booked date, status) plus total confirmed tickets and revenue. |
 | `POST` | `/api/events/:id/book` | Authenticated | Book whole-number `{ "tickets": 2 }` for an upcoming event (available to all logged-in users, including admins). |
 | `GET` | `/api/bookings/me` | Authenticated | View the logged-in user's bookings, newest first. |
 | `POST` | `/api/bookings/:id/cancel` | Booking Owner | Cancel a confirmed booking before the event starts and return seats. |
 
 ### Extras Beyond the Assignment
-- **Admin Event Bookings View (`GET /api/events/:id/bookings` & Admin `"View Bookings"` panel)**: Added beyond the core assignment specification so administrators can see `Tickets Sold` directly in the scheduled events table and inspect per-event patron bookings (without exposing password fields), total confirmed tickets, and confirmed INR revenue.
+- **Admin Event Bookings View (`GET /api/events/:id/bookings` & Admin `"View Bookings"` panel)**: Added beyond the core assignment specification so administrators can see `Tickets Sold` directly in the scheduled events table and inspect per-event user bookings (without exposing password fields), total confirmed tickets, and confirmed INR revenue.
 
 ---
 

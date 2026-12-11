@@ -36,7 +36,7 @@ export function RegisterPage() {
         Create Pass
       </h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Register a patron account to book tickets across India.
+        Register a user account to book tickets across India.
       </p>
 
       <div className="mt-5">

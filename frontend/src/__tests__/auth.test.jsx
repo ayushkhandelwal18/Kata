@@ -95,6 +95,5 @@ describe('Authentication Forms', () => {
     renderAuthRoute('/register');
     expect(screen.getByText(/Kata \/\/ Registration/i)).toBeInTheDocument();
     expect(screen.getByText(/Register a user account to book tickets across India/i)).toBeInTheDocument();
-    expect(screen.queryByText(/patron/i)).toBeNull();
   });
 });

@@ -146,7 +146,7 @@ export function MyBookingsPage() {
     <div className="space-y-8">
       <header className="border-b border-stone-300 pb-4">
         <p className="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
-          Patron Ledger // Reservations
+          User Ledger // Reservations
         </p>
         <h1 className="mt-1 font-display text-5xl font-extrabold uppercase tracking-tight text-ink">
           My Bookings
