@@ -1,5 +1,7 @@
 const Event = require('../models/Event');
+const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
+const { runInTransaction } = require('../utils/transaction');
 const {
   validateObjectId,
   requireNonEmptyString,
@@ -180,10 +182,25 @@ async function updateEvent(id, payload) {
 
 async function deleteEvent(id) {
   validateObjectId(id, 'event ID');
-  const deleted = await Event.findByIdAndDelete(id);
-  if (!deleted) {
-    throw new AppError('Event not found', 404);
-  }
+  await runInTransaction(async (session) => {
+    const event = await Event.findById(id).session(session);
+    if (!event) {
+      throw new AppError('Event not found', 404);
+    }
+
+    if (event.dateTime > new Date()) {
+      const hasConfirmedBookings = await Booking.exists({
+        event: id,
+        status: 'confirmed',
+      }).session(session);
+
+      if (hasConfirmedBookings) {
+        throw new AppError('Cannot delete an event with confirmed upcoming bookings', 409);
+      }
+    }
+
+    await Event.deleteOne({ _id: id }).session(session);
+  });
   return { message: 'Event deleted successfully' };
 }
 
