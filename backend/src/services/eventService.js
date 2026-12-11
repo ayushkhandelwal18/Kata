@@ -100,6 +100,86 @@ async function createEvent(payload) {
   }
 }
 
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function parseQueryPrice(rawValue, fieldName) {
+  if (rawValue === undefined || rawValue === '') {
+    return undefined;
+  }
+  const parsed = Number(rawValue);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    throw new AppError(`${fieldName} must be a non-negative number`, 400);
+  }
+  return parsed;
+}
+
+function parseQueryDate(rawValue, fieldName, includeFullDay = false) {
+  if (rawValue === undefined || rawValue === '') {
+    return undefined;
+  }
+  const trimmed = String(rawValue).trim();
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new AppError(`${fieldName} must be a valid date`, 400);
+  }
+  if (includeFullDay && DATE_ONLY_REGEX.test(trimmed)) {
+    parsed.setUTCHours(23, 59, 59, 999);
+  }
+  return parsed;
+}
+
+async function searchEvents(queryParams = {}) {
+  const { name, venue, category, startDate, endDate, minPrice, maxPrice } = queryParams;
+
+  const filter = {};
+
+  if (typeof name === 'string' && name.trim()) {
+    filter.name = { $regex: escapeRegex(name.trim()), $options: 'i' };
+  }
+  if (typeof venue === 'string' && venue.trim()) {
+    filter.venue = { $regex: escapeRegex(venue.trim()), $options: 'i' };
+  }
+  if (typeof category === 'string' && category.trim()) {
+    filter.category = { $regex: `^${escapeRegex(category.trim())}$`, $options: 'i' };
+  }
+
+  const parsedStart = parseQueryDate(startDate, 'startDate', false);
+  const parsedEnd = parseQueryDate(endDate, 'endDate', true);
+  if (parsedStart && parsedEnd && parsedStart > parsedEnd) {
+    throw new AppError('startDate cannot be after endDate', 400);
+  }
+
+  // Never return past events even if the requested startDate lies in the past.
+  const now = new Date();
+  const dateFilter = parsedStart && parsedStart > now ? { $gte: parsedStart } : { $gt: now };
+  if (parsedEnd) {
+    dateFilter.$lte = parsedEnd;
+  }
+  filter.dateTime = dateFilter;
+
+  const parsedMinPrice = parseQueryPrice(minPrice, 'minPrice');
+  const parsedMaxPrice = parseQueryPrice(maxPrice, 'maxPrice');
+  if (parsedMinPrice !== undefined && parsedMaxPrice !== undefined && parsedMinPrice > parsedMaxPrice) {
+    throw new AppError('minPrice cannot exceed maxPrice', 400);
+  }
+  if (parsedMinPrice !== undefined || parsedMaxPrice !== undefined) {
+    filter.ticketPrice = {};
+    if (parsedMinPrice !== undefined) {
+      filter.ticketPrice.$gte = parsedMinPrice;
+    }
+    if (parsedMaxPrice !== undefined) {
+      filter.ticketPrice.$lte = parsedMaxPrice;
+    }
+  }
+
+  const events = await Event.find(filter).sort({ dateTime: 1 });
+  return events.map(formatEvent);
+}
+
 async function listUpcomingEvents() {
   const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({ dateTime: 1 });
   return events.map(formatEvent);
@@ -189,6 +269,7 @@ module.exports = {
   validateEventId,
   createEvent,
   listUpcomingEvents,
+  searchEvents,
   getEventById,
   updateEvent,
   deleteEvent,

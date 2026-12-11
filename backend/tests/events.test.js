@@ -29,9 +29,7 @@ describe('Events API (/api/events)', () => {
       throw new Error('MONGODB_TEST_URI must be separate from MONGODB_URI');
     }
     await mongoose.connect(process.env.MONGODB_TEST_URI);
-  });
 
-  beforeEach(async () => {
     await Promise.all([User.deleteMany({}), Event.deleteMany({})]);
 
     const adminHash = await bcrypt.hash('AdminPass123!', 10);
@@ -61,6 +59,10 @@ describe('Events API (/api/events)', () => {
       password: 'UserPass123!',
     });
     userToken = userLogin.body.token;
+  });
+
+  beforeEach(async () => {
+    await Event.deleteMany({});
   });
 
   afterAll(async () => {
