@@ -116,6 +116,24 @@ npm run build
 
 ---
 
+## Seeded Credentials
+
+For evaluating the application with seeded data (passwords are read from `backend/.env` and intentionally omitted from version control):
+
+- **Admin Account** (`cd backend; npm run seed:admin`):
+  - Email: `<ADMIN_EMAIL from backend/.env>`
+  - Password: `<ADMIN_PASSWORD from backend/.env>`
+- **Demo Users** (`cd backend; npm run seed:demo` — 4 users with Indian names):
+  - `aarav.mehta@example.com`
+  - `priya.nair@example.com`
+  - `rohan.kulkarni@example.com`
+  - `ananya.iyer@example.com`
+  - Password: `<SEED_USER_PASSWORD from backend/.env>`
+
+> Note: If you are sharing a live deployment for evaluation, replace the `<...>` placeholders above with your chosen demo-only credentials before committing manually.
+
+---
+
 ## API Reference
 
 All endpoints under `/api/events` and `/api/bookings` require an `Authorization: Bearer <token>` header.
@@ -201,11 +219,19 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage me
 - **Co-Author Email (`antigravity@example.com`)**:
   - Commits end with two blank lines followed by `Co-authored-by: Antigravity <antigravity@example.com>`. The co-author email differs from the sample address in the assignment instructions because that sample address links to an unrelated GitHub account.
 
-### AI Chat History
+### Reflection
+Antigravity was my main tool for development, testing, debugging and code review. Alongside it, I manually checked the APIs, the UI and the working of the project, inspected the features, and fixed the errors I found with help from Claude and Antigravity.
+
+Claude helped me get started: understanding the requirements, planning the development flow and steps, writing the prompts, and drafting the main rules that went into `AGENTS.md`. Antigravity wrote the code and tests, debugged errors, made changes, and often completed a specific task from a single prompt, which saved me a lot of time.
+
+AI tools helped accelerate development, explore implementation approaches, identify edge cases, and reduce repetitive work. They were especially useful when working through TDD cycles and debugging complex functionality.
+
+However, AI-generated code was treated as a suggestion rather than automatically accepted. I reviewed the implementation, ran tests, checked the business logic, and made sure I could understand and explain the final code.
+
+This assessment helped me understand how to use AI productively while maintaining ownership of code quality, testing, and engineering decisions.
+
+### AI Conversation History
+The complete AI conversation histories used during this assessment are included in the `prompts/` directory in their original exported or saved formats.
 - `prompts/antigravity-session.jsonl`: raw Antigravity session history.
 - `prompts/antigravity_prompts.txt`: reference list of the main development prompts.
 - `prompts/claude_prompts.md`: share link to the complete Claude conversation.
-
-### Reflection
-
-<!-- Leave blank for author's personal reflection -->
