@@ -1,0 +1,86 @@
+prompt1:
+Read assignment.pdf and ASSIGNMENT.md fully. The PDF wins on requirements; use the JavaScript stack and design decisions in ASSIGNMENT.md.
+
+Create AGENTS.md with these rules and follow them in every task:
+- Strict TDD: write tests, run them, show they FAIL, commit "test: ..." then implement, run, commit "feat: ..." then "refactor: ..." when there is a real improvement. Never fake, squash or backdate history.
+- Layers: routes, controllers, services, models. SOLID, clear names, useful comments only.
+- Every commit ends with two empty lines and then:
+  Co-authored-by: Antigravity <antigravity@example.com>
+  Use --cleanup=verbatim.
+- Never commit .env, assignment.pdf or ASSIGNMENT.md. Never print secrets.
+- Tests use a separate real MongoDB test database, not in-memory.
+- Push to origin after each completed task and show git log --oneline.
+
+Then git init on branch main, add remote https://github.com/ayushkhandelwal18/Kata.git and add .gitignore. Create backend/.env.example and backend/.env with MONGODB_URI, MONGODB_TEST_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, then STOP until I fill it.
+After that, build register and login with JWT and bcrypt, and an admin seed script. Register must never accept a role from the request.
+
+prompt2:
+I filled .env, continue.
+
+prompt3:
+Following AGENTS.md, build all event endpoints including add-seats, with JWT and admin middleware. Cover validation, invalid IDs, case-insensitive unique event code on create and update, upcoming-only list, search by name, venue, category, date range and price range (never past events; a date-only end date includes that day), and /search before /:id.
+
+prompt4:
+Following AGENTS.md, build book, my bookings and cancel. Test every business rule, including tickets as 0, -1, 1.5, "2" or missing, past events, price saved at booking time, double cancel, another user's booking and cancel after start. Use transactions and atomic updates so concurrent requests cannot oversell or double-refund, and test that. Block deleting events with confirmed upcoming bookings, with a test. Check coverage and fill real gaps.
+
+prompt5:
+Following AGENTS.md, build the React, Vite and Tailwind frontend in JavaScript with every feature in the assignment. Configure CORS and the API URL through env files.
+Design: printed box-office and gig-poster feel. Warm paper background, ink-black text, one vermilion accent, condensed display font, monospace event codes. Events are ticket stubs with a date block and perforated edge, in a list layout. No purple gradients, glassmorphism or emoji icons.
+Include loading, empty and error states, mobile layout and accessibility. Write tests first for booking, cancel and admin access. Commit in small steps and tell me how to run both apps.
+
+prompt6:
+Audit the project against every line of the assignment and show pass or fail. Fix failures with TDD. Write README.md with explanation, backend and frontend setup, API list, design decisions, screenshot placeholders and "My AI Usage" (Antigravity and Claude, only what really happened, noting I deleted a first attempt and restarted, and why the co-author email is antigravity@example.com). Leave my reflection blank. Save a test report from a real run of both test suites.
+
+prompt7:
+Following AGENTS.md, add an "npm run seed:demo" script using the existing models, with tests first.
+- 36 events: movies, concerts, comedy, theatre, sports, conferences and workshops. Use real Indian cities and venues, fictional titles and artists, realistic INR prices and seat counts. Put the city in the venue field. Extend category validation if needed.
+- Dates relative to the run date: about 28 upcoming and 8 past. Include 2 sold-out events and a few with very few seats.
+- 4 users with Indian names and @example.com emails, password from SEED_USER_PASSWORD in .env (add to .env.example).
+- 4-6 bookings per user across categories: past, upcoming and some cancelled. totalPrice must equal price x tickets, bookedAt must be before the event, and seats must be consistent.
+- Safe to run twice, never deletes data it did not create, never touches the test database.
+Run it on the dev database, show a count summary, commit and push.
+
+prompt8:
+Following AGENTS.md, redesign the frontend as a real Indian ticketing site, taking layout ideas from apps like BookMyShow and District but with our own name, logo, colours and artwork. Do not copy their branding or use images from the internet.
+- Top bar with search and city selector, category chips, a featured banner, and poster-style card rows by category.
+- Original CSS/SVG poster art per category, event detail view, sticky booking panel with quantity and total in INR, "Sold out" and "Few seats left" labels.
+- My Bookings split into Upcoming, Past and Cancelled. Clean admin table with search.
+- Keep every assignment feature and filter, the existing API rules, mobile layout and accessibility.
+Update tests first where behaviour changes. Run all tests and the build, commit in small steps and push.
+
+prompt9:
+Following AGENTS.md, with failing tests first:
+1. Add an admin-only GET /api/events/:id/bookings returning each booking's user name, email, tickets, total price, booked date and status, plus total confirmed tickets and revenue. Never return password data. Test 401, 403, invalid ID and missing event.
+2. In the admin table, show tickets sold per event and a "View bookings" panel using this data, with loading and empty states.
+3. Keep booking available to all logged-in users, including admin.
+4. Fix demo seed show times to realistic Indian hours (IST, between 10 AM and 10 PM), keeping past events and booking dates consistent, and update the existing demo data in the dev database without touching other data.
+5. In README mark the bookings view as an extra beyond the assignment, refresh affected screenshots and TEST_REPORT.md.
+Run all tests, commit and push.
+
+prompt10:
+Run backend and frontend locally with the seeded data. Using the browser, test register, login, search, booking, cancel and all admin actions, and fix any bug with TDD. Save screenshots of the real app to docs/screenshots/ (login, home, filters, event booking, my bookings, admin, mobile view) with no secrets visible.
+Then update README.md: explanation, setup including seed:admin and seed:demo, API list, design decisions, screenshots, and "My AI Usage" with only true statements. For Claude: planning, ASSIGNMENT.md, the prompts, design direction, code review and git guidance. Do not invent a reason for my restart. The co-author email differs from the sample because that address links to an unrelated GitHub account. Do not overwrite my reflection. Regenerate TEST_REPORT.md from a real run, commit and push.
+
+prompt11:
+Do not use remote debugging or the browser tool. I will take the screenshots myself. Delete the temporary E2E admin user and any test records you created in the dev database. Then update README.md and TEST_REPORT.md, give me the exact 7 screenshot filenames for docs/screenshots/, and do not claim that browser testing was done. Commit and push.
+
+prompt12:
+Add these screenshots in Readme
+
+prompt13:
+Write the complete chat history include prompts and tasks given by me to you in these chat and include that into a prompts folder in root  (do as given below)
+(task mention in the assignment pdf:Put your AI chat history in a prompts/ folder at the root of your repository, exactly as your tool
+exports or saves it (for example .md, .json, .jsonl or .txt files), or as public share links. Include every
+session you used on this assessment. Do not summarise, edit or convert it; summarised or edited
+history may lead to immediate rejection. You may redact credentials, personal information and local
+
+file paths. If a tool cannot export or store its history, paste a complete copy of each conversation
+into a file in prompts/ and name the tool.)
+
+prompt14:
+Add a different file name antigravity_prompts give in prompts folder that only includeds prompts given to you 
+
+like 
+prompt1:
+prompt2:
+....etc
