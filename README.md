@@ -2,6 +2,8 @@
 
 A full-stack **Event Ticket Booking System** built with **JavaScript** across a layered Node.js/Express/MongoDB backend and an original React/Vite/Tailwind CSS Indian ticketing web application (**Kata**). Developed using strict **Red-Green-Refactor Test-Driven Development (TDD)**.
 
+**Live Demo:** [https://kata-event-booking.vercel.app](https://kata-event-booking.vercel.app)
+
 ---
 
 ## Overview
