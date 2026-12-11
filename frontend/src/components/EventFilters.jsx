@@ -1,3 +1,5 @@
+import { EVENT_CATEGORIES } from '../utils/constants';
+
 export function EventFilters({ filters, onChange, onSearch, onReset }) {
   const handleField = (field) => (e) => {
     onChange({ ...filters, [field]: e.target.value });
@@ -76,10 +78,11 @@ export function EventFilters({ filters, onChange, onSearch, onReset }) {
             className="mt-1 w-full border-2 border-ink bg-paper px-3 py-1.5 text-sm text-ink focus:border-vermilion focus:outline-none"
           >
             <option value="">All Categories</option>
-            <option value="concert">Concert</option>
-            <option value="conference">Conference</option>
-            <option value="sports">Sports</option>
-            <option value="theatre">Theatre</option>
+            {EVENT_CATEGORIES.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                {cat.label}
+              </option>
+            ))}
           </select>
         </div>
 

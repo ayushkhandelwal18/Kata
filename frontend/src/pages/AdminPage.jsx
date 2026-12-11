@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { eventsApi } from '../api/client';
 import { EmptyState, ErrorAlert, LoadingNotice, StatusBanner } from '../components/StatusStates';
+import { EVENT_CATEGORIES } from '../utils/constants';
 import { formatCurrency, formatStubDate, toDateTimeLocalValue } from '../utils/formatters';
 
 const EMPTY_FORM = {
@@ -234,10 +235,11 @@ export function AdminPage() {
               onChange={handleField('category')}
               className="mt-1 w-full border-2 border-ink bg-paper px-3 py-2 text-sm focus:border-vermilion focus:outline-none"
             >
-              <option value="concert">Concert</option>
-              <option value="conference">Conference</option>
-              <option value="sports">Sports</option>
-              <option value="theatre">Theatre</option>
+              {EVENT_CATEGORIES.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.label}
+                </option>
+              ))}
             </select>
           </div>
 

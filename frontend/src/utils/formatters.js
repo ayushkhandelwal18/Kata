@@ -23,9 +23,14 @@ export function formatStubDate(dateValue) {
 export function formatCurrency(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) {
-    return '$0.00';
+    return '₹0.00';
   }
-  return `$${num.toFixed(2)}`;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
 }
 
 export function toDateTimeLocalValue(dateValue) {
