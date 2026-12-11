@@ -201,4 +201,37 @@ describe('Events Dashboard & Booking Flow', () => {
     renderAt('/');
     expect(await screen.findByRole('alert')).toHaveTextContent(/box office unavailable/i);
   });
+
+  it('shows a clear validation error and does not call API when ticket quantity is invalid or exceeds available seats', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        events: [
+          {
+            id: 'e1',
+            eventCode: 'CAP-5',
+            name: 'Small Venue Set',
+            venue: 'Cellar',
+            category: 'concert',
+            dateTime: futureIso,
+            ticketPrice: 25,
+            seatsAvailable: 4,
+          },
+        ],
+      }),
+    });
+
+    renderAt('/');
+    const stub = await screen.findByRole('article', { name: /Small Venue Set/i });
+    const qtyInput = within(stub).getByLabelText(/tickets/i);
+
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '6');
+    await user.click(within(stub).getByRole('button', { name: /book/i }));
+
+    expect(await within(stub).findByRole('alert')).toHaveTextContent(/between 1 and 4|exceed/i);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

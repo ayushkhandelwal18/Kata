@@ -189,4 +189,25 @@ describe('Admin Access Control & Management UI', () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
+
+  it('shows a validation error instead of throwing if event dateTime is missing on submit', async () => {
+    const user = userEvent.setup();
+    seedRole('admin');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ events: [] }),
+    });
+
+    renderRoute('/admin');
+    await screen.findByText(/no upcoming events scheduled/i);
+
+    await user.type(screen.getByLabelText(/event code/i), 'NO-DATE');
+    await user.type(screen.getByLabelText(/^event name$/i), 'Missing Date Event');
+    await user.type(screen.getByLabelText(/venue/i), 'Hall A');
+    await user.click(screen.getByRole('button', { name: /create event/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/valid date/i);
+  });
 });
