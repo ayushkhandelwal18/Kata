@@ -22,6 +22,7 @@ module.exports = {
     password: requireEnv('ADMIN_PASSWORD'),
     name: process.env.ADMIN_NAME ? process.env.ADMIN_NAME.trim() : 'Admin',
   }),
+  getSeedUserPassword: () => requireEnv('SEED_USER_PASSWORD'),
   getCorsOrigins: () => {
     const raw = process.env.CORS_ORIGIN || 'http://localhost:5173';
     return raw
