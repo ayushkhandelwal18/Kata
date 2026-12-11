@@ -80,7 +80,7 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
     expect(within(concertSection).getByTestId('poster-art-concert')).toBeInTheDocument();
 
     const moviesSection = screen.getByRole('region', { name: /movies/i });
-    expect(within(moviesSection).getByText(/sold out/i)).toBeInTheDocument();
+    expect(within(moviesSection).getAllByText(/sold out/i).length).toBeGreaterThanOrEqual(1);
     expect(within(moviesSection).getByTestId('poster-art-movies')).toBeInTheDocument();
   });
 
@@ -205,7 +205,7 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
     expect(screen.getByText(/few seats left/i)).toBeInTheDocument();
 
     const bookingPanel = screen.getByRole('complementary', { name: /booking summary/i });
-    const qtyInput = within(bookingPanel).getByLabelText(/tickets/i);
+    const qtyInput = within(bookingPanel).getByLabelText(/^tickets$/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');
 
@@ -223,8 +223,7 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
     expect(screen.getByText(/1\s+seat/i)).toBeInTheDocument();
   });
 
-  it('disables booking on detail page when sold out or started and validates invalid quantity', async () => {
-    const user = userEvent.setup();
+  it('disables booking on detail page when sold out', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -244,8 +243,9 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
 
     renderAt('/events/e-sold');
     expect(await screen.findByRole('button', { name: /sold out/i })).toBeDisabled();
+  });
 
-    vi.restoreAllMocks();
+  it('disables booking on detail page when event has already started', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -265,8 +265,10 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
 
     renderAt('/events/e-past');
     expect(await screen.findByRole('button', { name: /event started/i })).toBeDisabled();
+  });
 
-    vi.restoreAllMocks();
+  it('validates invalid ticket quantity on detail page without calling API', async () => {
+    const user = userEvent.setup();
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -286,7 +288,7 @@ describe('Events Discovery, Category Rows & Event Detail Booking Flow', () => {
 
     renderAt('/events/e-cap');
     const panel = await screen.findByRole('complementary', { name: /booking summary/i });
-    const qtyInput = within(panel).getByLabelText(/tickets/i);
+    const qtyInput = within(panel).getByLabelText(/^tickets$/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '6');
     await user.click(within(panel).getByRole('button', { name: /book tickets/i }));
