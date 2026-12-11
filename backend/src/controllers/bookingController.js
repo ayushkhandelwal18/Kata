@@ -35,8 +35,18 @@ async function cancelBooking(req, res, next) {
   }
 }
 
+async function getEventBookings(req, res, next) {
+  try {
+    const result = await bookingService.getEventBookings(req.params.id);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   bookEvent,
   getMyBookings,
   cancelBooking,
+  getEventBookings,
 };

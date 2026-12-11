@@ -8,6 +8,7 @@ const { SALT_ROUNDS, MIN_PASSWORD_LENGTH, normalizeEmail } = require('./authServ
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 const DEMO_USERS = [
   { name: 'Aarav Mehta', email: 'aarav.mehta@example.com' },
@@ -16,7 +17,8 @@ const DEMO_USERS = [
   { name: 'Ananya Iyer', email: 'ananya.iyer@example.com' },
 ];
 
-// 36 events across 7 categories: 28 upcoming (offsetDays > 0) and 8 past (offsetDays < 0).
+// 36 events across 7 categories: 28 upcoming (offsetDays > 0) and 8 past (offsetDays < 0),
+// scheduled at realistic IST hours between 10:00 AM and 9:15 PM IST.
 const DEMO_EVENTS = [
   // Movies (5: 4 upcoming, 1 past)
   {
@@ -25,7 +27,8 @@ const DEMO_EVENTS = [
     venue: 'Regal Cinema Heritage Screen, Mumbai',
     category: 'movies',
     offsetDays: 3,
-    hour: 19,
+    istHour: 18,
+    istMinute: 30,
     ticketPrice: 380,
     initialSeats: 7, // 3 booked -> 4 remaining
   },
@@ -35,7 +38,8 @@ const DEMO_EVENTS = [
     venue: 'Delite Cinema, New Delhi',
     category: 'movies',
     offsetDays: 7,
-    hour: 20,
+    istHour: 20,
+    istMinute: 0,
     ticketPrice: 320,
     initialSeats: 140,
   },
@@ -45,7 +49,8 @@ const DEMO_EVENTS = [
     venue: 'Rex Heritage Multiplex, Bengaluru',
     category: 'movies',
     offsetDays: 14,
-    hour: 18,
+    istHour: 17,
+    istMinute: 30,
     ticketPrice: 350,
     initialSeats: 110,
   },
@@ -55,7 +60,8 @@ const DEMO_EVENTS = [
     venue: 'Sathyam Cinemas Main Screen, Chennai',
     category: 'movies',
     offsetDays: 22,
-    hour: 21,
+    istHour: 21,
+    istMinute: 15,
     ticketPrice: 290,
     initialSeats: 160,
   },
@@ -65,7 +71,8 @@ const DEMO_EVENTS = [
     venue: 'Nandan Screen 1, Kolkata',
     category: 'movies',
     offsetDays: -10,
-    hour: 18,
+    istHour: 16,
+    istMinute: 0,
     ticketPrice: 250,
     initialSeats: 95,
   },
@@ -77,7 +84,8 @@ const DEMO_EVENTS = [
     venue: 'NCPA Jamshed Bhabha Theatre, Mumbai',
     category: 'concert',
     offsetDays: 4,
-    hour: 20,
+    istHour: 19,
+    istMinute: 30,
     ticketPrice: 1850,
     initialSeats: 6, // 3 + 3 booked -> 0 remaining (sold out)
   },
@@ -87,7 +95,8 @@ const DEMO_EVENTS = [
     venue: 'Chowdiah Memorial Hall, Bengaluru',
     category: 'concert',
     offsetDays: 9,
-    hour: 19,
+    istHour: 19,
+    istMinute: 0,
     ticketPrice: 1499,
     initialSeats: 220,
   },
@@ -97,7 +106,8 @@ const DEMO_EVENTS = [
     venue: 'Siri Fort Auditorium, New Delhi',
     category: 'concert',
     offsetDays: 16,
-    hour: 20,
+    istHour: 20,
+    istMinute: 0,
     ticketPrice: 2200,
     initialSeats: 300,
   },
@@ -107,7 +117,8 @@ const DEMO_EVENTS = [
     venue: 'Shilpakala Vedika, Hyderabad',
     category: 'concert',
     offsetDays: 25,
-    hour: 19,
+    istHour: 19,
+    istMinute: 30,
     ticketPrice: 1250,
     initialSeats: 180,
   },
@@ -117,7 +128,8 @@ const DEMO_EVENTS = [
     venue: 'Music Academy Main Hall, Chennai',
     category: 'concert',
     offsetDays: 34,
-    hour: 19,
+    istHour: 19,
+    istMinute: 0,
     ticketPrice: 1600,
     initialSeats: 250,
   },
@@ -127,7 +139,8 @@ const DEMO_EVENTS = [
     venue: 'Science City Auditorium, Kolkata',
     category: 'concert',
     offsetDays: -18,
-    hour: 20,
+    istHour: 19,
+    istMinute: 30,
     ticketPrice: 1400,
     initialSeats: 190,
   },
@@ -139,7 +152,8 @@ const DEMO_EVENTS = [
     venue: 'Habitat Comedy Club, Khar, Mumbai',
     category: 'comedy',
     offsetDays: 2,
-    hour: 21,
+    istHour: 20,
+    istMinute: 30,
     ticketPrice: 799,
     initialSeats: 4, // 2 + 2 booked -> 0 remaining (sold out)
   },
@@ -149,7 +163,8 @@ const DEMO_EVENTS = [
     venue: 'Canvas Laugh Club, Gurugram',
     category: 'comedy',
     offsetDays: 8,
-    hour: 20,
+    istHour: 20,
+    istMinute: 0,
     ticketPrice: 699,
     initialSeats: 85,
   },
@@ -159,7 +174,8 @@ const DEMO_EVENTS = [
     venue: 'Atta Galatta, Indiranagar, Bengaluru',
     category: 'comedy',
     offsetDays: 18,
-    hour: 20,
+    istHour: 19,
+    istMinute: 30,
     ticketPrice: 599,
     initialSeats: 65,
   },
@@ -169,7 +185,8 @@ const DEMO_EVENTS = [
     venue: 'Lamakaan Open Stage, Hyderabad',
     category: 'comedy',
     offsetDays: 27,
-    hour: 21,
+    istHour: 21,
+    istMinute: 0,
     ticketPrice: 499,
     initialSeats: 70,
   },
@@ -179,7 +196,8 @@ const DEMO_EVENTS = [
     venue: 'Habitat Comedy Club, Khar, Mumbai',
     category: 'comedy',
     offsetDays: -6,
-    hour: 21,
+    istHour: 20,
+    istMinute: 30,
     ticketPrice: 649,
     initialSeats: 90,
   },
@@ -191,7 +209,8 @@ const DEMO_EVENTS = [
     venue: 'Bal Gandharva Rangmandir, Pune',
     category: 'theatre',
     offsetDays: 5,
-    hour: 19,
+    istHour: 19,
+    istMinute: 0,
     ticketPrice: 550,
     initialSeats: 5, // 2 booked -> 3 remaining
   },
@@ -201,7 +220,8 @@ const DEMO_EVENTS = [
     venue: 'Academy of Fine Arts, Kolkata',
     category: 'theatre',
     offsetDays: 12,
-    hour: 18,
+    istHour: 18,
+    istMinute: 30,
     ticketPrice: 450,
     initialSeats: 120,
   },
@@ -211,7 +231,8 @@ const DEMO_EVENTS = [
     venue: 'Prithvi Theatre, Mumbai',
     category: 'theatre',
     offsetDays: 20,
-    hour: 20,
+    istHour: 19,
+    istMinute: 30,
     ticketPrice: 600,
     initialSeats: 110,
   },
@@ -221,7 +242,8 @@ const DEMO_EVENTS = [
     venue: 'Ranga Shankara, Bengaluru',
     category: 'theatre',
     offsetDays: 31,
-    hour: 19,
+    istHour: 19,
+    istMinute: 0,
     ticketPrice: 400,
     initialSeats: 140,
   },
@@ -231,7 +253,8 @@ const DEMO_EVENTS = [
     venue: 'Kamani Auditorium, New Delhi',
     category: 'theatre',
     offsetDays: -24,
-    hour: 19,
+    istHour: 18,
+    istMinute: 30,
     ticketPrice: 500,
     initialSeats: 160,
   },
@@ -243,7 +266,8 @@ const DEMO_EVENTS = [
     venue: 'M. Chinnaswamy Stadium, Bengaluru',
     category: 'sports',
     offsetDays: 6,
-    hour: 19,
+    istHour: 19,
+    istMinute: 30,
     ticketPrice: 1500,
     initialSeats: 6, // 4 booked -> 2 remaining
   },
@@ -253,7 +277,8 @@ const DEMO_EVENTS = [
     venue: 'Gachibowli Indoor Stadium, Hyderabad',
     category: 'sports',
     offsetDays: 15,
-    hour: 17,
+    istHour: 17,
+    istMinute: 0,
     ticketPrice: 850,
     initialSeats: 320,
   },
@@ -263,7 +288,8 @@ const DEMO_EVENTS = [
     venue: 'Wankhede Stadium, Mumbai',
     category: 'sports',
     offsetDays: 24,
-    hour: 20,
+    istHour: 20,
+    istMinute: 0,
     ticketPrice: 950,
     initialSeats: 450,
   },
@@ -273,7 +299,8 @@ const DEMO_EVENTS = [
     venue: 'M. A. Chidambaram Stadium, Chennai',
     category: 'sports',
     offsetDays: 40,
-    hour: 19,
+    istHour: 19,
+    istMinute: 0,
     ticketPrice: 700,
     initialSeats: 380,
   },
@@ -283,7 +310,8 @@ const DEMO_EVENTS = [
     venue: 'Jawaharlal Nehru Stadium, New Delhi',
     category: 'sports',
     offsetDays: -30,
-    hour: 16,
+    istHour: 16,
+    istMinute: 0,
     ticketPrice: 600,
     initialSeats: 280,
   },
@@ -295,7 +323,8 @@ const DEMO_EVENTS = [
     venue: 'Bangalore International Exhibition Centre, Bengaluru',
     category: 'conference',
     offsetDays: 11,
-    hour: 9,
+    istHour: 10,
+    istMinute: 0,
     ticketPrice: 3500,
     initialSeats: 260,
   },
@@ -305,7 +334,8 @@ const DEMO_EVENTS = [
     venue: 'Jio World Convention Centre, Mumbai',
     category: 'conference',
     offsetDays: 21,
-    hour: 10,
+    istHour: 10,
+    istMinute: 30,
     ticketPrice: 4200,
     initialSeats: 340,
   },
@@ -315,7 +345,8 @@ const DEMO_EVENTS = [
     venue: 'Bharat Mandapam, Pragati Maidan, New Delhi',
     category: 'conference',
     offsetDays: 36,
-    hour: 10,
+    istHour: 10,
+    istMinute: 0,
     ticketPrice: 2499,
     initialSeats: 210,
   },
@@ -325,7 +356,8 @@ const DEMO_EVENTS = [
     venue: 'HICC Novotel Convention Centre, Hyderabad',
     category: 'conference',
     offsetDays: 48,
-    hour: 9,
+    istHour: 10,
+    istMinute: 0,
     ticketPrice: 1999,
     initialSeats: 190,
   },
@@ -335,7 +367,8 @@ const DEMO_EVENTS = [
     venue: 'Narendra Modi Stadium Convention Wing, Ahmedabad',
     category: 'conference',
     offsetDays: -14,
-    hour: 9,
+    istHour: 10,
+    istMinute: 30,
     ticketPrice: 2999,
     initialSeats: 200,
   },
@@ -347,7 +380,8 @@ const DEMO_EVENTS = [
     venue: 'Jawahar Kala Kendra, Jaipur',
     category: 'workshop',
     offsetDays: 10,
-    hour: 11,
+    istHour: 11,
+    istMinute: 0,
     ticketPrice: 1200,
     initialSeats: 7, // 2 booked -> 5 remaining
   },
@@ -357,7 +391,8 @@ const DEMO_EVENTS = [
     venue: 'Atta Galatta, Indiranagar, Bengaluru',
     category: 'workshop',
     offsetDays: 19,
-    hour: 10,
+    istHour: 10,
+    istMinute: 30,
     ticketPrice: 950,
     initialSeats: 25,
   },
@@ -367,7 +402,8 @@ const DEMO_EVENTS = [
     venue: 'Durbar Hall Art Centre, Kochi',
     category: 'workshop',
     offsetDays: 29,
-    hour: 14,
+    istHour: 14,
+    istMinute: 30,
     ticketPrice: 1450,
     initialSeats: 20,
   },
@@ -377,7 +413,8 @@ const DEMO_EVENTS = [
     venue: 'Kalakshetra Auditorium Studio, Chennai',
     category: 'workshop',
     offsetDays: -4,
-    hour: 15,
+    istHour: 15,
+    istMinute: 0,
     ticketPrice: 1650,
     initialSeats: 30,
   },
@@ -387,7 +424,8 @@ const DEMO_EVENTS = [
     venue: 'Eden Gardens Promenade, Kolkata',
     category: 'workshop',
     offsetDays: -38,
-    hour: 7,
+    istHour: 10,
+    istMinute: 30,
     ticketPrice: 750,
     initialSeats: 24,
   },
@@ -424,10 +462,18 @@ const DEMO_BOOKINGS = [
   { userEmail: 'ananya.iyer@example.com', eventCode: 'DEMO-WRK-05', tickets: 1, status: 'cancelled' },
 ];
 
-function computeEventDate(referenceDate, offsetDays, hour) {
-  const date = new Date(referenceDate.getTime() + offsetDays * DAY_MS);
-  date.setUTCHours(hour, 0, 0, 0);
-  return date;
+function computeEventDate(referenceDate, offsetDays, istHour, istMinute = 0) {
+  const shiftedIst = new Date(referenceDate.getTime() + IST_OFFSET_MS + offsetDays * DAY_MS);
+  const utcForIstWallClock = Date.UTC(
+    shiftedIst.getUTCFullYear(),
+    shiftedIst.getUTCMonth(),
+    shiftedIst.getUTCDate(),
+    istHour,
+    istMinute,
+    0,
+    0
+  );
+  return new Date(utcForIstWallClock - IST_OFFSET_MS);
 }
 
 function computeBookingTimestamps(eventDateTime, referenceDate, status) {
@@ -477,23 +523,48 @@ async function ensureDemoEvents(referenceDate) {
   const existingEvents = await Event.find({ eventCode: { $in: demoCodes } });
   const eventByCode = new Map(existingEvents.map((e) => [e.eventCode, e]));
 
-  const missingEvents = DEMO_EVENTS.filter((e) => !eventByCode.has(e.eventCode));
-  let eventsCreated = 0;
+  const missingEvents = [];
+  const updateDateOps = [];
 
-  if (missingEvents.length > 0) {
-    const createdEvents = await Event.insertMany(
-      missingEvents.map((e) => ({
-        eventCode: e.eventCode,
-        name: e.name,
-        venue: e.venue,
-        category: e.category,
-        dateTime: computeEventDate(referenceDate, e.offsetDays, e.hour),
-        ticketPrice: e.ticketPrice,
-        seatsAvailable: e.initialSeats,
-      }))
+  for (const eventDef of DEMO_EVENTS) {
+    const targetDateTime = computeEventDate(
+      referenceDate,
+      eventDef.offsetDays,
+      eventDef.istHour,
+      eventDef.istMinute
     );
+    const existing = eventByCode.get(eventDef.eventCode);
+    if (!existing) {
+      missingEvents.push({
+        eventCode: eventDef.eventCode,
+        name: eventDef.name,
+        venue: eventDef.venue,
+        category: eventDef.category,
+        dateTime: targetDateTime,
+        ticketPrice: eventDef.ticketPrice,
+        seatsAvailable: eventDef.initialSeats,
+      });
+    } else if (existing.dateTime.getTime() !== targetDateTime.getTime()) {
+      // Refresh only demo showtime so existing IST corrections apply without touching seatsAvailable.
+      existing.dateTime = targetDateTime;
+      updateDateOps.push({
+        updateOne: {
+          filter: { _id: existing._id },
+          update: { $set: { dateTime: targetDateTime } },
+        },
+      });
+    }
+  }
+
+  let eventsCreated = 0;
+  if (missingEvents.length > 0) {
+    const createdEvents = await Event.insertMany(missingEvents);
     eventsCreated = createdEvents.length;
     createdEvents.forEach((e) => eventByCode.set(e.eventCode, e));
+  }
+
+  if (updateDateOps.length > 0) {
+    await Event.bulkWrite(updateDateOps);
   }
 
   return { eventByCode, eventsCreated };
@@ -506,29 +577,44 @@ async function ensureDemoBookings(userByEmail, eventByCode, referenceDate) {
   const existingBookings = await Booking.find({
     user: { $in: userIds },
     event: { $in: eventIds },
-  }).select('user event');
+  });
 
-  const existingPairs = new Set(
-    existingBookings.map((b) => `${b.user.toString()}:${b.event.toString()}`)
+  const existingByPair = new Map(
+    existingBookings.map((b) => [`${b.user.toString()}:${b.event.toString()}`, b])
   );
 
   const bookingsToInsert = [];
+  const updateBookingOps = [];
   const seatDecrements = new Map();
 
   for (const bookingDef of DEMO_BOOKINGS) {
     const user = userByEmail.get(normalizeEmail(bookingDef.userEmail));
     const event = eventByCode.get(bookingDef.eventCode);
     const pairKey = `${user._id.toString()}:${event._id.toString()}`;
-
-    if (existingPairs.has(pairKey)) {
-      continue;
-    }
+    const existing = existingByPair.get(pairKey);
 
     const { bookedAt, cancelledAt } = computeBookingTimestamps(
       event.dateTime,
       referenceDate,
       bookingDef.status
     );
+
+    if (existing) {
+      const existingCancelled = existing.cancelledAt ? existing.cancelledAt.getTime() : null;
+      const targetCancelled = cancelledAt ? cancelledAt.getTime() : null;
+      if (
+        existing.bookedAt.getTime() !== bookedAt.getTime() ||
+        existingCancelled !== targetCancelled
+      ) {
+        updateBookingOps.push({
+          updateOne: {
+            filter: { _id: existing._id },
+            update: { $set: { bookedAt, cancelledAt } },
+          },
+        });
+      }
+      continue;
+    }
 
     bookingsToInsert.push({
       user: user._id,
@@ -544,6 +630,10 @@ async function ensureDemoBookings(userByEmail, eventByCode, referenceDate) {
       const eventIdStr = event._id.toString();
       seatDecrements.set(eventIdStr, (seatDecrements.get(eventIdStr) || 0) + bookingDef.tickets);
     }
+  }
+
+  if (updateBookingOps.length > 0) {
+    await Booking.bulkWrite(updateBookingOps);
   }
 
   if (bookingsToInsert.length === 0) {

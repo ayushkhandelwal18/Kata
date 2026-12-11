@@ -13,8 +13,8 @@ const {
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-function formatEvent(event) {
-  return {
+function formatEvent(event, ticketsSold) {
+  const formatted = {
     id: event._id.toString(),
     eventCode: event.eventCode,
     name: event.name,
@@ -26,6 +26,23 @@ function formatEvent(event) {
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
   };
+  if (typeof ticketsSold === 'number') {
+    formatted.ticketsSold = ticketsSold;
+  }
+  return formatted;
+}
+
+async function attachTicketsSold(events) {
+  if (events.length === 0) {
+    return [];
+  }
+  const eventIds = events.map((ev) => ev._id);
+  const aggregated = await Booking.aggregate([
+    { $match: { event: { $in: eventIds }, status: 'confirmed' } },
+    { $group: { _id: '$event', ticketsSold: { $sum: '$tickets' } } },
+  ]);
+  const soldMap = new Map(aggregated.map((row) => [row._id.toString(), row.ticketsSold]));
+  return events.map((ev) => formatEvent(ev, soldMap.get(ev._id.toString()) || 0));
 }
 
 async function ensureUniqueEventCode(eventCode, excludeId = null) {
@@ -140,13 +157,13 @@ async function createEvent(payload) {
 
 async function listUpcomingEvents() {
   const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({ dateTime: 1 });
-  return events.map(formatEvent);
+  return attachTicketsSold(events);
 }
 
 async function searchEvents(queryParams = {}) {
   const filter = buildSearchFilter(queryParams);
   const events = await Event.find(filter).sort({ dateTime: 1 });
-  return events.map(formatEvent);
+  return attachTicketsSold(events);
 }
 
 async function getEventById(id) {
@@ -155,7 +172,8 @@ async function getEventById(id) {
   if (!event) {
     throw new AppError('Event not found', 404);
   }
-  return formatEvent(event);
+  const [withSold] = await attachTicketsSold([event]);
+  return withSold;
 }
 
 async function updateEvent(id, payload) {

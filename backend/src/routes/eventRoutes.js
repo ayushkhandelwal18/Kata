@@ -16,6 +16,7 @@ router.get('/:id', eventController.getEventById);
 router.put('/:id', requireAdmin, eventController.updateEvent);
 router.delete('/:id', requireAdmin, eventController.deleteEvent);
 router.post('/:id/add-seats', requireAdmin, eventController.addSeats);
+router.get('/:id/bookings', requireAdmin, bookingController.getEventBookings);
 router.post('/:id/book', bookingController.bookEvent);
 
 module.exports = router;

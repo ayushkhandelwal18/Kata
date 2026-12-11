@@ -129,9 +129,58 @@ async function cancelBooking({ userId, bookingId }) {
   });
 }
 
+async function getEventBookings(eventId) {
+  validateObjectId(eventId, 'event ID');
+
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+
+  const bookings = await Booking.find({ event: eventId })
+    .populate('user', 'name email')
+    .sort({ bookedAt: -1, createdAt: -1 });
+
+  let totalConfirmedTickets = 0;
+  let totalRevenue = 0;
+
+  const formattedBookings = bookings.map((booking) => {
+    if (booking.status === 'confirmed') {
+      totalConfirmedTickets += booking.tickets;
+      totalRevenue += booking.totalPrice;
+    }
+
+    return {
+      id: booking._id.toString(),
+      user: booking.user
+        ? {
+            id: booking.user._id.toString(),
+            name: booking.user.name,
+            email: booking.user.email,
+          }
+        : null,
+      tickets: booking.tickets,
+      totalPrice: booking.totalPrice,
+      bookedAt: booking.bookedAt,
+      status: booking.status,
+      cancelledAt: booking.cancelledAt,
+    };
+  });
+
+  const roundedRevenue = Number(totalRevenue.toFixed(2));
+
+  return {
+    event: formatEvent(event, totalConfirmedTickets),
+    bookings: formattedBookings,
+    totalConfirmedTickets,
+    totalRevenue: roundedRevenue,
+  };
+}
+
 module.exports = {
   bookTickets,
   getMyBookings,
   cancelBooking,
+  getEventBookings,
   formatBooking,
 };
