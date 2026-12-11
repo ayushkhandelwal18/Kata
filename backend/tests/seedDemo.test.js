@@ -87,6 +87,12 @@ describe('Demo Seed Service (seed:demo)', () => {
     for (const event of events) {
       expect(indianCities.some((city) => event.venue.includes(city))).toBe(true);
       expect(event.ticketPrice).toBeGreaterThan(0);
+
+      // Verify realistic IST showtime between 10:00 AM and 10:00 PM IST (UTC+5:30).
+      const istDate = new Date(event.dateTime.getTime() + 5.5 * 60 * 60 * 1000);
+      const istHour = istDate.getUTCHours();
+      expect(istHour).toBeGreaterThanOrEqual(10);
+      expect(istHour).toBeLessThanOrEqual(22);
     }
 
     const users = await User.find({});
@@ -168,6 +174,38 @@ describe('Demo Seed Service (seed:demo)', () => {
 
     // Also verify demo user email list has 4 Indian names
     expect(DEMO_USERS).toHaveLength(4);
+  });
+
+  it('updates existing demo event showtimes to IST hours on rerun without modifying seats or non-demo data', async () => {
+    await seedDemo({ userPassword: demoPassword, referenceDate });
+
+    // Simulate previously seeded demo event & booking with an off-hours (00:30 AM IST) timestamp.
+    const demoEvent = await Event.findOne({ eventCode: 'DEMO-CON-01' });
+    const seatsBefore = demoEvent.seatsAvailable;
+    const badMidnightUtc = new Date('2026-12-15T19:00:00.000Z'); // 00:30 AM IST
+    await Event.updateOne({ _id: demoEvent._id }, { $set: { dateTime: badMidnightUtc } });
+
+    const nonDemoEvent = await Event.create({
+      eventCode: 'OTHER-IST-1',
+      name: 'Non-Demo Event',
+      venue: 'Custom Hall, Pune',
+      category: 'concert',
+      dateTime: badMidnightUtc,
+      ticketPrice: 999,
+      seatsAvailable: 17,
+    });
+
+    await seedDemo({ userPassword: demoPassword, referenceDate });
+
+    const refreshedDemo = await Event.findById(demoEvent._id);
+    const istDate = new Date(refreshedDemo.dateTime.getTime() + 5.5 * 60 * 60 * 1000);
+    expect(istDate.getUTCHours()).toBeGreaterThanOrEqual(10);
+    expect(istDate.getUTCHours()).toBeLessThanOrEqual(22);
+    expect(refreshedDemo.seatsAvailable).toBe(seatsBefore);
+
+    const untouchedOther = await Event.findById(nonDemoEvent._id);
+    expect(untouchedOther.dateTime.toISOString()).toBe(badMidnightUtc.toISOString());
+    expect(untouchedOther.seatsAvailable).toBe(17);
   });
 
   it('requires SEED_USER_PASSWORD and CLI script targets only MONGODB_URI (never test DB)', async () => {
