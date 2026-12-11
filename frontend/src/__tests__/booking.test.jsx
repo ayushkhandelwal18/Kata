@@ -234,4 +234,35 @@ describe('Events Dashboard & Booking Flow', () => {
     expect(await within(stub).findByRole('alert')).toHaveTextContent(/between 1 and 4|exceed/i);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('supports filtering across all 7 event categories including movies, comedy, and workshop', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: [] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ events: [] }),
+      });
+
+    renderAt('/');
+    await screen.findByText(/no upcoming events/i);
+
+    const categorySelect = screen.getByLabelText(/category/i);
+    for (const cat of ['movies', 'concert', 'comedy', 'theatre', 'sports', 'conference', 'workshop']) {
+      expect(within(categorySelect).getByRole('option', { name: new RegExp(cat, 'i') })).toBeInTheDocument();
+    }
+
+    await user.selectOptions(categorySelect, 'workshop');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+
+    await waitFor(() => {
+      expect(fetchMock.mock.calls[1][0]).toMatch(/\/events\/search\?category=workshop/);
+    });
+  });
 });
