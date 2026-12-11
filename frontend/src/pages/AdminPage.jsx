@@ -24,6 +24,10 @@ export function AdminPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
+  const [selectedEventForBookings, setSelectedEventForBookings] = useState(null);
+  const [eventBookingsData, setEventBookingsData] = useState(null);
+  const [bookingsLoading, setBookingsLoading] = useState(false);
+  const [bookingsError, setBookingsError] = useState('');
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -131,9 +135,28 @@ export function AdminPage() {
       if (editingId === eventId) {
         resetForm();
       }
+      if (selectedEventForBookings && selectedEventForBookings.id === eventId) {
+        setSelectedEventForBookings(null);
+        setEventBookingsData(null);
+      }
       setStatusMessage(`Deleted event ${eventCode}.`);
     } catch (err) {
       setError(err.message);
+    }
+  };
+
+  const handleViewBookings = async (event) => {
+    setSelectedEventForBookings(event);
+    setEventBookingsData(null);
+    setBookingsError('');
+    setBookingsLoading(true);
+    try {
+      const data = await eventsApi.getBookings(event.id);
+      setEventBookingsData(data);
+    } catch (err) {
+      setBookingsError(err.message);
+    } finally {
+      setBookingsLoading(false);
     }
   };
 
@@ -371,7 +394,8 @@ export function AdminPage() {
                   <th scope="col" className="px-4 py-3">Venue &amp; City</th>
                   <th scope="col" className="px-4 py-3">Date &amp; Time</th>
                   <th scope="col" className="px-4 py-3">Price</th>
-                  <th scope="col" className="px-4 py-3">Seats</th>
+                  <th scope="col" className="px-4 py-3">Seats Left</th>
+                  <th scope="col" className="px-4 py-3">Sold</th>
                   <th scope="col" className="px-4 py-3">Add Seats</th>
                   <th scope="col" className="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -408,6 +432,9 @@ export function AdminPage() {
                         </span>
                       )}
                     </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold text-teal">
+                      {event.ticketsSold ?? 0}
+                    </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <input
@@ -435,6 +462,13 @@ export function AdminPage() {
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
+                          onClick={() => handleViewBookings(event)}
+                          className="rounded border border-teal/40 bg-teal-wash px-2.5 py-1 font-mono text-xs font-semibold uppercase text-teal hover:bg-teal hover:text-white focus-visible:outline-2 focus-visible:outline-saffron"
+                        >
+                          View Bookings
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleStartEdit(event)}
                           className="rounded border border-stone-300 bg-canvas px-2.5 py-1 font-mono text-xs font-semibold uppercase hover:border-ink focus-visible:outline-2 focus-visible:outline-saffron"
                         >
@@ -456,6 +490,125 @@ export function AdminPage() {
           </div>
         )}
       </section>
+
+      {selectedEventForBookings && (
+        <section
+          aria-label="Event bookings"
+          className="space-y-4 rounded-xl border-2 border-ink bg-surface p-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-4">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-saffron">
+                Event Ledger // {selectedEventForBookings.eventCode}
+              </p>
+              <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-ink">
+                Bookings for {selectedEventForBookings.name}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedEventForBookings(null);
+                setEventBookingsData(null);
+                setBookingsError('');
+              }}
+              className="rounded-md border border-stone-300 bg-canvas px-3 py-1 font-mono text-xs font-semibold uppercase hover:border-ink"
+            >
+              Close Panel
+            </button>
+          </div>
+
+          {bookingsLoading ? (
+            <LoadingNotice label="Loading event bookings..." />
+          ) : bookingsError ? (
+            <ErrorAlert
+              message={bookingsError}
+              onRetry={() => handleViewBookings(selectedEventForBookings)}
+            />
+          ) : eventBookingsData ? (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border border-stone-200 bg-canvas p-4">
+                  <p className="font-mono text-xs uppercase tracking-wider text-ink-muted">
+                    Total Confirmed Tickets
+                  </p>
+                  <p
+                    data-testid="event-bookings-confirmed-tickets"
+                    className="mt-1 font-mono text-3xl font-bold text-ink"
+                  >
+                    {eventBookingsData.totalConfirmedTickets}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-stone-200 bg-canvas p-4">
+                  <p className="font-mono text-xs uppercase tracking-wider text-ink-muted">
+                    Total Confirmed Revenue
+                  </p>
+                  <p
+                    data-testid="event-bookings-revenue"
+                    className="mt-1 font-mono text-3xl font-bold text-teal"
+                  >
+                    {formatCurrency(eventBookingsData.totalRevenue)}
+                  </p>
+                </div>
+              </div>
+
+              {eventBookingsData.bookings.length === 0 ? (
+                <EmptyState
+                  title="No bookings for this event yet"
+                  description="Reservations made for this show will appear here."
+                />
+              ) : (
+                <div className="overflow-x-auto rounded-lg border border-stone-200">
+                  <table aria-label="Event bookings list" className="min-w-full divide-y divide-stone-200 text-left text-sm">
+                    <thead className="bg-surface-muted font-mono text-xs uppercase tracking-wider text-ink-muted">
+                      <tr>
+                        <th scope="col" className="px-4 py-2.5">User</th>
+                        <th scope="col" className="px-4 py-2.5">Email</th>
+                        <th scope="col" className="px-4 py-2.5">Tickets</th>
+                        <th scope="col" className="px-4 py-2.5">Total Price</th>
+                        <th scope="col" className="px-4 py-2.5">Booked On</th>
+                        <th scope="col" className="px-4 py-2.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-200">
+                      {eventBookingsData.bookings.map((booking) => (
+                        <tr key={booking.id}>
+                          <td className="px-4 py-2.5 font-semibold text-ink">
+                            {booking.user ? booking.user.name : 'Unknown User'}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-xs text-ink-muted">
+                            {booking.user ? booking.user.email : '—'}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono font-semibold text-ink">
+                            {booking.tickets}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono font-semibold text-ink">
+                            {formatCurrency(booking.totalPrice)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-ink-muted">
+                            {formatStubDate(booking.bookedAt).full}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <span
+                              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                                booking.status === 'cancelled'
+                                  ? 'border-stone-300 bg-surface-muted text-ink-muted line-through'
+                                  : 'border-teal/30 bg-teal-wash text-teal'
+                              }`}
+                            >
+                              {booking.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </section>
+      )}
     </div>
   );
 }

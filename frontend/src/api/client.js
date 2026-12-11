@@ -93,6 +93,7 @@ export const eventsApi = {
       method: 'POST',
       body: JSON.stringify({ tickets }),
     }),
+  getBookings: (id) => apiRequest(`/events/${id}/bookings`),
 };
 
 export const bookingsApi = {
