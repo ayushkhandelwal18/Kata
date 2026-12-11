@@ -11,6 +11,7 @@ A full-stack **Event Ticket Booking System** built with **JavaScript** across a 
 Users can register, sign in, search shows or filter by Indian city from the top bar, browse category chips and poster-style category rows with original SVG artwork, inspect show details with a sticky INR booking panel, and manage bookings split across **Upcoming**, **Past**, and **Cancelled** sections. Administrators manage events through a searchable admin table (create, edit, delete, and add seats).
 
 ### Tech Stack
+
 - **Backend**: Node.js, Express, MongoDB Atlas, Mongoose, `jsonwebtoken`, `bcrypt`, `cors`, `dotenv`
 - **Backend Testing**: Jest, Supertest (connected to a dedicated MongoDB test database)
 - **Frontend**: React 19, Vite, Tailwind CSS v4, React Router DOM
@@ -50,6 +51,7 @@ Kata/
 ## Local Setup
 
 ### Prerequisites
+
 - Node.js 20+ and npm
 - MongoDB Atlas cluster (supporting transactions) with two separate databases/URIs: one for development (`MONGODB_URI`) and one for tests (`MONGODB_TEST_URI`)
 
@@ -73,7 +75,7 @@ CORS_ORIGIN=http://localhost:5173
 PORT=5000
 ```
 
-Seed the initial admin user and optional Indian demo dataset (both idempotent and safe to re-run), then start the API server:
+Seed the initial admin user and optional demo dataset (both idempotent and safe to re-run), then start the API server:
 
 ```powershell
 npm run seed:admin
@@ -118,19 +120,17 @@ npm run build
 
 ## Seeded Credentials
 
-For evaluating the application with seeded data (passwords are read from `backend/.env` and intentionally omitted from version control):
+For evaluating the application with seeded data:
 
 - **Admin Account** (`cd backend; npm run seed:admin`):
-  - Email: `<ADMIN_EMAIL from backend/.env>`
-  - Password: `<ADMIN_PASSWORD from backend/.env>`
-- **Demo Users** (`cd backend; npm run seed:demo` — 4 users with Indian names):
+  - Email: `Admin1234@gmail.com`
+  - Password: `Admin@123`
+- **Demo Users** (`cd backend; npm run seed:demo` — 4 users):
   - `aarav.mehta@example.com`
   - `priya.nair@example.com`
   - `rohan.kulkarni@example.com`
   - `ananya.iyer@example.com`
-  - Password: `<SEED_USER_PASSWORD from backend/.env>`
-
-> Note: If you are sharing a live deployment for evaluation, replace the `<...>` placeholders above with your chosen demo-only credentials before committing manually.
+  - Password: `EGKHx_Rnv93peE8A`
 
 ---
 
@@ -155,6 +155,7 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 | `POST` | `/api/bookings/:id/cancel` | Booking Owner | Cancel a confirmed booking before the event starts and return seats. |
 
 ### Extras Beyond the Assignment
+
 - **Admin Event Bookings View (`GET /api/events/:id/bookings` & Admin `"View Bookings"` panel)**: Added beyond the core assignment specification so administrators can see `Tickets Sold` directly in the scheduled events table and inspect per-event user bookings (without exposing password fields), total confirmed tickets, and confirmed INR revenue.
 
 ---
@@ -174,24 +175,31 @@ All endpoints under `/api/events` and `/api/bookings` require an `Authorization:
 ## Screenshots
 
 ### 1. Registration (Create Pass)
+
 ![Registration Screen](docs/screenshots/register.png)
 
 ### 2. Home Discovery, Featured Show & Search Filters
+
 ![Home Discovery and Filters](docs/screenshots/home-featured-filters.png)
 
 ### 3. Category Poster Rows (Movies & Concert)
+
 ![Movies and Concert Poster Rows](docs/screenshots/category-rows-movies-concert.jpg)
 
 ### 4. Category Poster Rows (Comedy & Theatre with Sold Out Label)
+
 ![Comedy and Theatre Poster Rows](docs/screenshots/category-rows-comedy-theatre.jpg)
 
 ### 5. My Bookings (Upcoming, Past & Cancelled)
+
 ![My Bookings](docs/screenshots/my-bookings.png)
 
 ### 6. Admin Controls — Add New Event
+
 ![Admin Create Event](docs/screenshots/admin-create.png)
 
 ### 7. Admin Scheduled Events Table (Sold Counts & View Bookings)
+
 ![Admin Scheduled Events Table](docs/screenshots/admin-table.png)
 
 ---
@@ -205,11 +213,12 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage me
 ## My AI Usage
 
 ### Tools Used
+
 - **Antigravity**
 - **Claude**
 
 ### How They Were Used
-- **Repository Restart**: I deleted a first attempt and restarted in a fresh repository.
+
 - **Claude**:
   - Used for planning, drafting `ASSIGNMENT.md`, writing the prompts, design direction, code review, and git guidance.
 - **Antigravity**:
@@ -220,18 +229,17 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full output and backend coverage me
   - Commits end with two blank lines followed by `Co-authored-by: Antigravity <antigravity@example.com>`. The co-author email differs from the sample address in the assignment instructions because that sample address links to an unrelated GitHub account.
 
 ### Reflection
-Antigravity was my main tool for development, testing, debugging and code review. Alongside it, I manually checked the APIs, the UI and the working of the project, inspected the features, and fixed the errors I found with help from Claude and Antigravity.
 
-Claude helped me get started: understanding the requirements, planning the development flow and steps, writing the prompts, and drafting the main rules that went into `AGENTS.md`. Antigravity wrote the code and tests, debugged errors, made changes, and often completed a specific task from a single prompt, which saved me a lot of time.
-
-AI tools helped accelerate development, explore implementation approaches, identify edge cases, and reduce repetitive work. They were especially useful when working through TDD cycles and debugging complex functionality.
-
-However, AI-generated code was treated as a suggestion rather than automatically accepted. I reviewed the implementation, ran tests, checked the business logic, and made sure I could understand and explain the final code.
-
-This assessment helped me understand how to use AI productively while maintaining ownership of code quality, testing, and engineering decisions.
+1. Antigravity was my main tool for development, testing, debugging and code review. Alongside it, I manually checked the APIs, the UI and the working of the project, inspected the features, and fixed the errors I found with help from Claude and Antigravity.
+2. Claude helped me get started: understanding the requirements, planning the development flow and steps, writing the prompts, and drafting the main rules that went into `AGENTS.md`. Antigravity wrote the code and tests, debugged errors, made changes, and often completed a specific task from a single prompt, which saved me a lot of time.
+3. AI tools helped accelerate development, explore implementation approaches, identify edge cases, and reduce repetitive work. They were especially useful when working through TDD cycles and debugging complex functionality.
+4. However, AI-generated code was treated as a suggestion rather than automatically accepted. I reviewed the implementation, ran tests, checked the business logic, and made sure I could understand and explain the final code.
+5. This assessment helped me understand how to use AI productively while maintaining ownership of code quality, testing, and engineering decisions.
 
 ### AI Conversation History
+
 The complete AI conversation histories used during this assessment are included in the `prompts/` directory in their original exported or saved formats.
+
 - `prompts/antigravity-session.jsonl`: raw Antigravity session history.
 - `prompts/antigravity_prompts.txt`: reference list of the main development prompts.
 - `prompts/claude_prompts.md`: share link to the complete Claude conversation.
