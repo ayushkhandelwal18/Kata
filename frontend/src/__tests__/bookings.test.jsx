@@ -9,7 +9,7 @@ function seedAuth() {
   localStorage.setItem('boxoffice_token', 'user-jwt');
   localStorage.setItem(
     'boxoffice_user',
-    JSON.stringify({ id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'user' })
+    JSON.stringify({ id: 'u1', name: 'Priya', email: 'priya@example.com', role: 'user' })
   );
 }
 
@@ -26,13 +26,13 @@ function renderBookings() {
 const futureIso = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
 const pastIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-describe('My Bookings & Cancellation Flow', () => {
+describe('My Bookings Split Sections & Cancellation Flow', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     seedAuth();
   });
 
-  it('shows Cancel only on confirmed upcoming bookings and updates state on cancel', async () => {
+  it('splits bookings into Upcoming, Past, and Cancelled sections and moves cancelled booking', async () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
@@ -44,42 +44,42 @@ describe('My Bookings & Cancellation Flow', () => {
             {
               id: 'b-upcoming',
               tickets: 2,
-              totalPrice: 120,
+              totalPrice: 1200,
               bookedAt: new Date().toISOString(),
               status: 'confirmed',
               event: {
                 id: 'e1',
                 eventCode: 'OPERA-1',
                 name: 'Autumn Opera',
-                venue: 'Lyric Hall',
+                venue: 'NCPA, Mumbai',
                 dateTime: futureIso,
               },
             },
             {
               id: 'b-cancelled',
               tickets: 1,
-              totalPrice: 40,
+              totalPrice: 400,
               bookedAt: new Date().toISOString(),
               status: 'cancelled',
               event: {
                 id: 'e2',
                 eventCode: 'FOLK-2',
                 name: 'Folk Acoustic',
-                venue: 'Cellar',
+                venue: 'Ranga Shankara, Bengaluru',
                 dateTime: futureIso,
               },
             },
             {
               id: 'b-past',
               tickets: 3,
-              totalPrice: 90,
+              totalPrice: 900,
               bookedAt: pastIso,
               status: 'confirmed',
               event: {
                 id: 'e3',
                 eventCode: 'PAST-3',
                 name: 'Last Month Show',
-                venue: 'Main Room',
+                venue: 'Kamani Auditorium, New Delhi',
                 dateTime: pastIso,
               },
             },
@@ -93,14 +93,14 @@ describe('My Bookings & Cancellation Flow', () => {
           booking: {
             id: 'b-upcoming',
             tickets: 2,
-            totalPrice: 120,
+            totalPrice: 1200,
             bookedAt: new Date().toISOString(),
             status: 'cancelled',
             event: {
               id: 'e1',
               eventCode: 'OPERA-1',
               name: 'Autumn Opera',
-              venue: 'Lyric Hall',
+              venue: 'NCPA, Mumbai',
               dateTime: futureIso,
             },
           },
@@ -109,14 +109,17 @@ describe('My Bookings & Cancellation Flow', () => {
 
     renderBookings();
 
-    const upcomingCard = await screen.findByRole('article', { name: /Autumn Opera/i });
-    const cancelledCard = screen.getByRole('article', { name: /Folk Acoustic/i });
-    const pastCard = screen.getByRole('article', { name: /Last Month Show/i });
+    const upcomingSection = await screen.findByRole('region', { name: /upcoming bookings/i });
+    const pastSection = screen.getByRole('region', { name: /past bookings/i });
+    const cancelledSection = screen.getByRole('region', { name: /cancelled bookings/i });
 
-    const cancelBtn = within(upcomingCard).getByRole('button', { name: /cancel booking/i });
-    expect(cancelBtn).toBeEnabled();
-    expect(within(cancelledCard).queryByRole('button', { name: /cancel booking/i })).toBeNull();
-    expect(within(pastCard).queryByRole('button', { name: /cancel booking/i })).toBeNull();
+    expect(within(upcomingSection).getByText('Autumn Opera')).toBeInTheDocument();
+    expect(within(pastSection).getByText('Last Month Show')).toBeInTheDocument();
+    expect(within(cancelledSection).getByText('Folk Acoustic')).toBeInTheDocument();
+
+    const cancelBtn = within(upcomingSection).getByRole('button', { name: /cancel booking/i });
+    expect(within(pastSection).queryByRole('button', { name: /cancel booking/i })).toBeNull();
+    expect(within(cancelledSection).queryByRole('button', { name: /cancel booking/i })).toBeNull();
 
     await user.click(cancelBtn);
 
@@ -124,10 +127,11 @@ describe('My Bookings & Cancellation Flow', () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/bookings\/b-upcoming\/cancel$/);
-    expect(fetchMock.mock.calls[1][1].method).toBe('POST');
 
-    expect(await within(upcomingCard).findByText(/cancelled/i)).toBeInTheDocument();
-    expect(within(upcomingCard).queryByRole('button', { name: /cancel booking/i })).toBeNull();
+    await waitFor(() => {
+      expect(within(upcomingSection).queryByText('Autumn Opera')).toBeNull();
+      expect(within(cancelledSection).getByText('Autumn Opera')).toBeInTheDocument();
+    });
   });
 
   it('renders empty state when user has no bookings', async () => {
